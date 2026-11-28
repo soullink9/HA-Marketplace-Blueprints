@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.7.1 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.13.1 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Bathroom Fan – Humidity and Shower Control · v0.7.1
+  name: Bathroom Fan – Humidity and Shower Control · v0.13.1
   description: >
-    **Version 0.7.1** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.13.1** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Runs the bathroom fan when you shower or the air gets humid, and turns
@@ -384,6 +384,10 @@ blueprint:
 
         override_duration_minutes:
           name: Pause for
+          description: >-
+            If the fan should have turned off during the pause, it turns off
+            when the pause ends, as long as the room is still dry and nobody
+            switched it again.
           visible:
             field: enable_manual_override_protection
             value: true
@@ -718,6 +722,53 @@ actions:
               # Hidden (so empty) when only the device is switched.
               - sequence: !input high_normal_action
 
+          # Same, but a manual pause is holding the fan on: wait for the
+          # pause to end, then turn off if the room is still dry and nobody
+          # has switched the fan since.
+          - conditions:
+              - condition: trigger
+                id: high_off
+              - "{{ trigger.from_state is not none and is_number(trigger.from_state.state) }}"
+              - "{{ manual_override_blocks_high_off_var }}"
+            sequence:
+              - variables:
+                  paused_since: "{{ states[monitored_high_entity_var].last_changed.isoformat() }}"
+                  pause_left: >-
+                    {{ [override_duration_minutes_var * 60
+                        - (now() - states[monitored_high_entity_var].last_changed).total_seconds(), 0]
+                       | max | int + 5 }}
+              - delay:
+                  seconds: "{{ pause_left }}"
+              - variables:
+                  st_now: "{{ states(monitored_high_entity_var) }}"
+                  unchanged: >-
+                    {{ states[monitored_high_entity_var] is not none
+                       and states[monitored_high_entity_var].last_changed.isoformat() == paused_since }}
+                  h_now: "{{ states(humidity_sensor) }}"
+                  a_now: "{{ states(ambient_entity) if ambient_entity else 'unknown' }}"
+                  still_dry: >-
+                    {{ is_number(h_now) and (
+                         h_now | float < high_exit
+                         or (is_number(a_now) and h_now | float
+                             < a_now | float + ambient_min_difference - deadband)) }}
+              - if: "{{ st_now != 'on' or not unchanged or not still_dry }}"
+                then:
+                  - stop: Fan changed or room humid again after the pause
+              - if: "{{ enable_debug }}"
+                then:
+                  - action: logbook.log
+                    data:
+                      name: Humidity Automation
+                      message: >
+                        Manual pause over and humidity is {{ h_now }}% — fan off.
+              - if: "{{ off_fan_mode != 'actions' and has_fan }}"
+                then:
+                  - action: homeassistant.turn_off
+                    target:
+                      entity_id: "{{ fan_entity }}"
+              # Hidden (so empty) when only the device is switched.
+              - sequence: !input high_normal_action
+
           ##################################################################
           # LOW HUMIDITY (e.g. humidifier)
           ##################################################################
@@ -899,9 +950,28 @@ actions:
   - if: "{{ monitored_high_entity_var is not none and fan_state_now != 'on' }}"
     then:
       - stop: Fan is already off
+  # A manual pause holds the fan on: wait for it to end, then go ahead only
+  # if nobody switched the fan since and humidity hasn't climbed again.
   - if: "{{ override_blocks_off_now }}"
     then:
-      - stop: Blocked by manual override
+      - variables:
+          paused_since: "{{ states[monitored_high_entity_var].last_changed.isoformat() }}"
+          settled_at: "{{ states(humidity_sensor) | float(0) }}"
+          pause_left: >-
+            {{ [override_duration_minutes_var * 60
+                - (now() - states[monitored_high_entity_var].last_changed).total_seconds(), 0]
+               | max | int + 5 }}
+      - delay:
+          seconds: "{{ pause_left }}"
+      - if: >-
+          {% set st = states[monitored_high_entity_var] %}
+          {% set h = states(humidity_sensor) %}
+          {{ st is none or st.state != 'on'
+             or st.last_changed.isoformat() != paused_since
+             or not is_number(h)
+             or h | float >= settled_at + shower_rise_amount }}
+        then:
+          - stop: Fan changed or room humid again after the pause
   - if: "{{ enable_debug }}"
     then:
       - action: logbook.log

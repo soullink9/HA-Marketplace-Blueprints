@@ -4,6 +4,16 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.13.1
+
+### Bathroom Fan (v0.13.1)
+
+- **Pause after manual changes** no longer leaves the fan on for good. If
+  the fan should have turned off during the pause, it now turns off when
+  the pause ends, as long as the room is still dry and nobody has switched
+  the fan again. Before, the turn-off was skipped and never retried, so a
+  long pause on a fan/light combo kept it on until someone switched it off.
+
 ## 0.13.0
 
 ### Curtains (v0.13.0)

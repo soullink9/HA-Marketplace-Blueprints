@@ -82,4 +82,8 @@ regular levels apply.
 ## Manual changes
 
 After someone switches the fan (or humidifier) by hand, the automation
-leaves it alone for the set time.
+leaves it alone for the set time. If the fan should have turned off
+during that time, it turns off when the pause ends, as long as the room is
+still dry and nobody has switched it again. This suits a fan/light combo:
+a longer pause keeps the light on while you're in the room, and the fan
+still turns off afterwards.
