@@ -1,12 +1,13 @@
-# HA-Marketplace-Blueprints v0.5.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.13.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Curtains – Morning Open and Evening Close · v0.5.0
+  name: Curtains – Morning Open and Evening Close · v0.13.0
   description: >
-    **Version 0.5.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.13.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Opens curtains in the morning and closes them in the evening, using a
-    light sensor, the sun, or both.
+    light sensor, the sun, or both. Optionally waits until you're out of
+    bed, and leaves curtains you move yourself alone.
   domain: automation
   author: soullink9
   source_url: https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/open_close_curtains/open_close_curtains.yaml
@@ -34,6 +35,65 @@ blueprint:
 
         enable_evening_close:
           name: Close in the evening
+          default: true
+          selector:
+            boolean: {}
+
+        keep_manual_changes:
+          name: Keep changes you make yourself
+          description: >-
+            If you open or close the curtains yourself, they stay that way
+            until the next morning or evening.
+          default: true
+          selector:
+            boolean: {}
+
+        use_bed:
+          name: Use a bed sensor
+          description: >-
+            Open in the morning only once you're up, and close when you get
+            into bed.
+          default: false
+          selector:
+            boolean: {}
+
+    section_bed:
+      name: Bed
+      icon: mdi:bed
+      visible:
+        field: use_bed
+        value: true
+      input:
+        bed_sensor:
+          name: Bed sensor
+          description: >-
+            If you pick more than one, the first is used.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
+
+        bed_up_minutes:
+          name: Open after being up for
+          description: >-
+            A short trip out of bed at night doesn't open the curtains.
+          default: 10
+          selector:
+            number:
+              min: 1
+              max: 60
+              unit_of_measurement: minutes
+              mode: slider
+
+        close_on_bed:
+          name: Close when you get into bed
+          description: >-
+            Only when it's dark, for example if you opened them again in the
+            evening.
           default: true
           selector:
             boolean: {}
@@ -113,7 +173,8 @@ blueprint:
         morning_not_before:
           name: Not before
           description: >-
-            Handy in summer, when the sun rises very early.
+            Handy in summer, when the sun rises very early. With a bed sensor,
+            set this early: it's only a safety limit.
           default: "06:30:00"
           selector:
             time: {}
@@ -121,7 +182,8 @@ blueprint:
         morning_not_after:
           name: Not after
           description: >-
-            Curtains you close later in the day stay closed.
+            After this they don't open on their own. With a bed sensor, set
+            this to the latest you'd get up.
           default: "12:00:00"
           selector:
             time: {}
@@ -228,6 +290,25 @@ blueprint:
           selector:
             time: {}
 
+    section_timing:
+      name: Timing
+      icon: mdi:timer-outline
+      collapsed: true
+      input:
+        random_minutes:
+          name: Move up to this much later
+          description: >-
+            A different random amount each day, so the curtains don't move
+            at exactly the same moment. Getting up, getting into bed and the
+            set times are never delayed. 0 = right away.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 60
+              unit_of_measurement: minutes
+              mode: slider
+
     section_protections:
       name: Reliability
       icon: mdi:shield-check-outline
@@ -270,8 +351,10 @@ blueprint:
           selector:
             boolean: {}
 
+
 mode: single
-# A periodic check landing while a failsafe is running is simply dropped.
+# A trigger landing while a run (or its random delay) is going is dropped;
+# the next 15-minute check picks it up.
 max_exceeded: silent
 
 variables:
@@ -288,6 +371,22 @@ variables:
   morning_sun: !input morning_sun_elevation
   stale_minutes: !input sensor_stale_minutes
   sun_sanity: !input sun_sanity_check
+  curtain_ids: !input curtains
+  keep_manual: !input keep_manual_changes
+  not_before: !input morning_not_before
+  not_after: !input morning_not_after
+  random_max: !input random_minutes
+  # Today's random delay: the same all day, different each day, and
+  # different for the morning and the evening.
+  # side 1 = morning, side 2 = evening.
+  morning_delay: >
+    {% set r = random_max | int(0) %}
+    {% set seed = now().strftime('%Y%j') | int %}
+    {{ ((seed * 2654435761 + 1 * 40503) % 4294967296) % (r + 1) if r > 0 else 0 }}
+  evening_delay: >
+    {% set r = random_max | int(0) %}
+    {% set seed = now().strftime('%Y%j') | int %}
+    {{ ((seed * 2654435761 + 2 * 40503) % 4294967296) % (r + 1) if r > 0 else 0 }}
 
   # The sensor inputs default to [] when left empty; turn that into ''.
   evening_sensor_input: !input evening_illuminance_sensor
@@ -328,6 +427,84 @@ variables:
     {% set sane = not sun_sanity or not sun_known or sun_elev > -6 %}
     {{ (by_sensor or by_sun) and sane }}
 
+  # ---- Bed ----
+  use_bed_var: !input use_bed
+  bed_sensor_list: !input bed_sensor
+  bed_sensor: "{{ (bed_sensor_list | first) if bed_sensor_list else '' }}"
+  bed_enabled: "{{ (use_bed_var | bool) and bed_sensor != '' }}"
+  bed_up_minutes_var: !input bed_up_minutes
+  close_on_bed_var: !input close_on_bed
+  # Up long enough to open. An unavailable sensor never blocks the morning.
+  bed_allows_open: >
+    {% set st = states[bed_sensor] if bed_enabled else none %}
+    {{ st is none or st.state not in ['on', 'off']
+       or (st.state == 'off'
+           and (now() - st.last_changed).total_seconds() >= bed_up_minutes_var | int * 60) }}
+
+  # ---- Morning window ----
+  in_morning_window: >
+    {{ today_at(not_before) <= now() < today_at(not_after) }}
+
+  # ---- Keep changes you make yourself ----
+  # Each side has a "phase": the morning starts at Not before, the evening
+  # starts at Not after. A curtain is left alone when the automation already
+  # moved curtains in this phase and the curtain changed more than 2 minutes
+  # after that move (counting that day's random delay), so someone else
+  # moved it. A curtain that bounced back right after a move (a stalled
+  # motor) is still retried.
+  # last_triggered only moves when the automation really moves curtains,
+  # because the top-level condition stops runs with nothing to do.
+  last_move: >
+    {% set lr = this.attributes.last_triggered if this is defined and this.attributes is defined else none %}
+    {{ (lr | string) if lr else '' }}
+  close_targets: >
+    {% set start = today_at(not_after) if now() >= today_at(not_after) else today_at(not_after) - timedelta(days=1) %}
+    {% set lr = as_datetime(last_move, none) if last_move else none %}
+    {% set r = random_max | int(0) %}
+    {% set seed = lr.strftime('%Y%j') | int if lr is not none else 0 %}
+    {% set d = ((seed * 2654435761 + 2 * 40503) % 4294967296) % (r + 1) if r > 0 else 0 %}
+    {% set ns = namespace(ids=[]) %}
+    {% for c in curtain_ids if is_state(c, 'open') %}
+      {% set held = keep_manual and lr is not none and lr > start
+                    and states[c].last_changed > lr + timedelta(minutes=2 + d) %}
+      {% if not held %}{% set ns.ids = ns.ids + [c] %}{% endif %}
+    {% endfor %}
+    {{ ns.ids }}
+  open_targets: >
+    {% set start = today_at(not_before) if now() >= today_at(not_before) else today_at(not_before) - timedelta(days=1) %}
+    {% set lr = as_datetime(last_move, none) if last_move else none %}
+    {% set r = random_max | int(0) %}
+    {% set seed = lr.strftime('%Y%j') | int if lr is not none else 0 %}
+    {% set d = ((seed * 2654435761 + 1 * 40503) % 4294967296) % (r + 1) if r > 0 else 0 %}
+    {% set ns = namespace(ids=[]) %}
+    {% for c in curtain_ids if is_state(c, 'closed') %}
+      {% set held = keep_manual and lr is not none and lr > start
+                    and states[c].last_changed > lr + timedelta(minutes=2 + d) %}
+      {% if not held %}{% set ns.ids = ns.ids + [c] %}{% endif %}
+    {% endfor %}
+    {{ ns.ids }}
+  open_now: "{{ curtain_ids | select('is_state', 'open') | list }}"
+
+  # ---- What to do now ----
+  # The morning is "on" when it's bright, inside the morning window and
+  # you're up. While it is, the evening side never closes, so a gloomy
+  # morning can't close and reopen the curtains over and over.
+  morning_wants_open: >
+    {{ enable_morning_open and in_morning_window and is_bright and bed_allows_open }}
+  decision: >-
+    {% set t = trigger.id %}
+    {% set evening_ids = ['evening_illuminance', 'evening_sun_elevation', 'startup_recheck', 'periodic_recheck'] %}
+    {% set morning_ids = ['morning_illuminance', 'morning_sun_elevation', 'startup_recheck', 'periodic_recheck', 'bed_up'] %}
+    {% if t == 'evening_failsafe' and enable_evening_close and close_targets | count > 0 %}close
+    {% elif t == 'bed_in' and enable_evening_close and bed_enabled and close_on_bed_var
+            and is_dark and open_now | count > 0 %}close_all
+    {% elif t in evening_ids and enable_evening_close and is_dark and not morning_wants_open
+            and close_targets | count > 0 %}close
+    {% elif t == 'morning_failsafe' and enable_morning_open and open_targets | count > 0 %}open
+    {% elif t in morning_ids and morning_wants_open and open_targets | count > 0 %}open
+    {% else %}none
+    {% endif %}
+
 triggers:
   - trigger: numeric_state
     id: evening_illuminance
@@ -341,6 +518,7 @@ triggers:
     entity_id: sun.sun
     attribute: elevation
     below: !input evening_sun_elevation
+    enabled: !input enable_evening_close
 
   - trigger: numeric_state
     id: morning_illuminance
@@ -354,6 +532,25 @@ triggers:
     entity_id: sun.sun
     attribute: elevation
     above: !input morning_sun_elevation
+    enabled: !input enable_morning_open
+
+  # Bed: getting in closes (if it's dark); being up long enough opens
+  # (if it's bright and inside the morning window).
+  - trigger: state
+    id: bed_in
+    entity_id: !input bed_sensor
+    to: "on"
+    for:
+      minutes: 1
+    enabled: !input use_bed
+
+  - trigger: state
+    id: bed_up
+    entity_id: !input bed_sensor
+    to: "off"
+    for:
+      minutes: !input bed_up_minutes
+    enabled: !input use_bed
 
   - trigger: homeassistant
     id: startup_recheck
@@ -375,81 +572,46 @@ triggers:
     at: !input morning_failsafe_time
     enabled: !input enable_morning_failsafe
 
-conditions: []
+# Runs with nothing to do stop here, so "last triggered" is the last time
+# the curtains were really moved. "Keep changes you make yourself" uses it.
+conditions:
+  - "{{ decision != 'none' }}"
 
 actions:
   - choose:
-
-      # ---- EVENING FAILSAFE: force close, ignore sensors ----
-      - conditions:
-          - condition: trigger
-            id: evening_failsafe
-          - "{{ enable_evening_close }}"
-          - condition: state
-            entity_id: !input curtains
-            state: "open"
-            match: any
+      # Close: the evening (or its "Close by" time) and getting into bed.
+      # Getting into bed is your own signal, so it closes every open curtain.
+      - conditions: "{{ decision in ['close', 'close_all'] }}"
         sequence:
-          - action: cover.close_cover
-            target:
-              entity_id: !input curtains
+          - variables:
+              targets: "{{ open_now if decision == 'close_all' else close_targets }}"
+              wait_minutes: "{{ evening_delay if trigger.id in ['evening_illuminance', 'evening_sun_elevation', 'periodic_recheck'] else 0 }}"
+          - if: "{{ wait_minutes | int > 0 }}"
+            then:
+              - delay:
+                  minutes: "{{ wait_minutes | int }}"
+          # Skip any curtain that was closed in the meantime.
+          - variables:
+              still_open: "{{ targets | select('is_state', 'open') | list }}"
+          - if: "{{ still_open | count > 0 }}"
+            then:
+              - action: cover.close_cover
+                target:
+                  entity_id: "{{ still_open }}"
 
-      # ---- EVENING BRANCH: crossing OR recheck confirms it's dark ----
-      # The trigger only wakes this up; is_dark re-checks the current
-      # reading, the dead-sensor fallback and the sun sanity check.
-      - conditions:
-          - condition: trigger
-            id:
-              - evening_illuminance
-              - evening_sun_elevation
-              - startup_recheck
-              - periodic_recheck
-          - "{{ enable_evening_close }}"
-          - condition: state
-            entity_id: !input curtains
-            state: "open"
-            match: any
-          - "{{ is_dark }}"
+      # Open: the morning (or its "Open by" time).
+      - conditions: "{{ decision == 'open' }}"
         sequence:
-          - action: cover.close_cover
-            target:
-              entity_id: !input curtains
-
-      # ---- MORNING FAILSAFE: force open, ignore sensors ----
-      - conditions:
-          - condition: trigger
-            id: morning_failsafe
-          - "{{ enable_morning_open }}"
-          - condition: state
-            entity_id: !input curtains
-            state: "closed"
-            match: any
-        sequence:
-          - action: cover.open_cover
-            target:
-              entity_id: !input curtains
-
-      # ---- MORNING BRANCH: crossing OR recheck confirms it's bright ----
-      # Limited to the morning window. Without an end time the periodic
-      # check could reopen curtains any time until midnight, including
-      # right after the evening failsafe closed them.
-      - conditions:
-          - condition: trigger
-            id:
-              - morning_illuminance
-              - morning_sun_elevation
-              - startup_recheck
-              - periodic_recheck
-          - "{{ enable_morning_open }}"
-          - condition: time
-            after: !input morning_not_before
-            before: !input morning_not_after
-          - condition: state
-            entity_id: !input curtains
-            state: "closed"
-            match: any
-          - "{{ is_bright }}"
-        sequence:
-          - action: cover.open_cover
-            target:
-              entity_id: !input curtains
+          - variables:
+              wait_minutes: "{{ morning_delay if trigger.id in ['morning_illuminance', 'morning_sun_elevation', 'periodic_recheck'] else 0 }}"
+          - if: "{{ wait_minutes | int > 0 }}"
+            then:
+              - delay:
+                  minutes: "{{ wait_minutes | int }}"
+          - variables:
+              still_closed: "{{ open_targets | select('is_state', 'closed') | list }}"
+          - if: "{{ still_closed | count > 0 }}"
+            then:
+              - action: cover.open_cover
+                target:
+                  entity_id: "{{ still_closed }}"

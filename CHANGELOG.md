@@ -4,6 +4,24 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.13.0
+
+### Curtains (v0.13.0)
+
+- **Use a bed sensor** (new Bed section): in the morning the curtains open
+  once it's bright *and* you've been up for **Open after being up for**
+  (10 minutes by default), so there's no wake-up time to keep up to date.
+  **Close when you get into bed** closes any open curtain if it's dark.
+- **Keep changes you make yourself** (on by default): curtains you open or
+  close by hand stay that way until the next morning open or evening
+  close. Before, the 15-minute re-check undid them, for example closing
+  curtains you opened at night within 15 minutes.
+- **Move up to this much later** (new Timing section): a random delay each
+  day, so the curtains don't move at exactly the same moment.
+- A gloomy morning can no longer close and reopen the curtains: while the
+  morning wants them open, the evening side doesn't close them.
+- The sun no longer wakes the automation when its side is turned off.
+
 ## 0.12.0
 
 ### Adaptive Lights (v0.12.0)
