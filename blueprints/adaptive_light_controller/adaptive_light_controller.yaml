@@ -1,13 +1,14 @@
-# HA-Marketplace-Blueprints v0.9.1 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.10.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.9.1
+  name: Adaptive Lights – Automatic Room Lighting · v0.10.0
   description: >
-    **Version 0.9.1** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.10.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
-    and can match brightness and color to the time of day. Fill in the first
-    three sections; everything below them is optional.
+    and can follow up to four time slots, each on for the whole slot or only
+    while it's dark. Fill in the open sections; the collapsed ones are
+    optional.
   domain: automation
   author: soullink9
   source_url: https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/adaptive_light_controller/adaptive_light_controller.yaml
@@ -89,204 +90,43 @@ blueprint:
     section_schedule:
       name: When lights should be on
       icon: mdi:clock-outline
+      description: >-
+        Lights are on while any time slot says on, and off once none does.
       input:
-        preset_choice:
-          name: Lights should be on
-          description: >-
-            Only the settings for your choice are shown below.
-          default: time_or_sun_and_lux
-          selector:
-            select:
-              options:
-              - label: Any time someone is there (presence only)
-                value: always
-              - label: Between set times
-                value: time_only
-              - label: When the sun is down
-                value: sun_only
-              - label: When the room is dark (light sensor)
-                value: lux_only
-              - label: When the sun is down and the room is dark
-                value: sun_and_lux
-              - label: Between set times, once it's dark (light sensor)
-                value: time_and_lux
-              - label: Between set times, or when the sun is down and the room is dark
-                value: time_or_sun_and_lux
-              - label: Between set times, when the sun is down, or when the room is dark
-                value: or
-
         on_time:
           name: From
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - time_only
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: "18:00:00"
+          default: "00:00:00"
           selector:
             time: {}
 
         off_time:
           name: Until
           description: >-
-            Lights turn off at this time and stay off until "From". Can be
-            after midnight, for example 18:00 until 06:00.
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - time_only
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: "23:00:00"
+            Can be after midnight, for example 18:00 until 06:00. The same
+            time as From means all day.
+          default: "00:00:00"
           selector:
             time: {}
 
-        solar_elevation_threshold:
-          name: Sun counts as down below
+        slot_1_when:
+          name: Lights on
           description: >-
-            Sun height in degrees. -4 is about dusk; lower waits for a
-            darker sky.
-          visible:
-            field: preset_choice
-            operator: not_in
-            value:
-            - always
-            - time_only
-          default: -4
+            "Only while it's dark" turns them on when it gets dark inside
+            this slot and off when it gets bright.
+          default: dark
           selector:
-            number:
-              min: -20
-              max: 10
-              step: 0.5
-              unit_of_measurement: °
-
-        lux_sensor:
-          name: Light sensor
-          description: >-
-            If you pick more than one, the first is used.
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: []
-          selector:
-            entity:
-              multiple: true
-              filter:
-              - domain: sensor
-                device_class: illuminance
-
-        lux_on_threshold:
-          name: Dark below
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: 50
-          selector:
-            number:
-              min: 0
-              max: 2000
-              unit_of_measurement: lx
-
-        lux_off_threshold:
-          name: Bright above
-          description: >-
-            Always at least 1.5 × "Dark below", so the lights don't flicker
-            when a cloud passes.
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: 80
-          selector:
-            number:
-              min: 0
-              max: 2000
-              unit_of_measurement: lx
-
-        min_lux_keep_on:
-          name: Never turn off while darker than
-          description: >-
-            0 turns this off.
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: 0
-          selector:
-            number:
-              min: 0
-              max: 2000
-              unit_of_measurement: lx
-
-        lux_stale_minutes:
-          name: Treat the light sensor as offline after
-          description: >-
-            No reading for this long means it's offline and its last value
-            is ignored. 0 = never.
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: 30
-          selector:
-            number:
-              min: 0
-              max: 720
-              mode: box
-              unit_of_measurement: minutes
-
-        lux_fallback_to_sun:
-          name: Use the sun while the light sensor is offline
-          visible:
-            field: preset_choice
-            operator: in
-            value:
-            - lux_only
-            - sun_and_lux
-            - time_and_lux
-            - time_or_sun_and_lux
-            - or
-          default: true
-          selector:
-            boolean: {}
+            select:
+              options:
+              - label: For the whole time slot
+                value: always
+              - label: Only while it's dark
+                value: dark
 
         active_days:
           name: Days
           description: >-
-            Lights don't turn on on unchecked days. They still turn off, so
-            lights left on from the night before go off.
+            Days this time slot starts on. A slot that runs past midnight
+            still ends the next morning.
           default:
           - Sunday
           - Monday
@@ -306,6 +146,400 @@ blueprint:
               - Thursday
               - Friday
               - Saturday
+
+        slot_1_brightness:
+          name: Brightness
+          description: >-
+            0 = follow the Brightness and color settings.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        add_slot_2:
+          name: Add another time slot
+          default: false
+          selector:
+            boolean: {}
+
+    section_slot_2:
+      name: Time slot 2
+      icon: mdi:clock-plus-outline
+      visible:
+        field: add_slot_2
+        value: true
+      input:
+        slot_2_from:
+          name: From
+          default: "18:00:00"
+          selector:
+            time: {}
+
+        slot_2_until:
+          name: Until
+          description: >-
+            Can be after midnight, for example 18:00 until 06:00. The same
+            time as From means all day.
+          default: "22:00:00"
+          selector:
+            time: {}
+
+        slot_2_when:
+          name: Lights on
+          description: >-
+            "Only while it's dark" turns them on when it gets dark inside
+            this slot and off when it gets bright.
+          default: dark
+          selector:
+            select:
+              options:
+              - label: For the whole time slot
+                value: always
+              - label: Only while it's dark
+                value: dark
+
+        slot_2_days:
+          name: Days
+          description: >-
+            Days this time slot starts on. A slot that runs past midnight
+            still ends the next morning.
+          default:
+          - Sunday
+          - Monday
+          - Tuesday
+          - Wednesday
+          - Thursday
+          - Friday
+          - Saturday
+          selector:
+            select:
+              multiple: true
+              options:
+              - Sunday
+              - Monday
+              - Tuesday
+              - Wednesday
+              - Thursday
+              - Friday
+              - Saturday
+
+        slot_2_brightness:
+          name: Brightness
+          description: >-
+            0 = follow the Brightness and color settings.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        add_slot_3:
+          name: Add another time slot
+          visible:
+            field: add_slot_2
+            value: true
+          default: false
+          selector:
+            boolean: {}
+
+    section_slot_3:
+      name: Time slot 3
+      icon: mdi:clock-plus-outline
+      visible:
+      - field: add_slot_2
+        value: true
+      - field: add_slot_3
+        value: true
+      input:
+        slot_3_from:
+          name: From
+          default: "18:00:00"
+          selector:
+            time: {}
+
+        slot_3_until:
+          name: Until
+          description: >-
+            Can be after midnight, for example 18:00 until 06:00. The same
+            time as From means all day.
+          default: "22:00:00"
+          selector:
+            time: {}
+
+        slot_3_when:
+          name: Lights on
+          description: >-
+            "Only while it's dark" turns them on when it gets dark inside
+            this slot and off when it gets bright.
+          default: dark
+          selector:
+            select:
+              options:
+              - label: For the whole time slot
+                value: always
+              - label: Only while it's dark
+                value: dark
+
+        slot_3_days:
+          name: Days
+          description: >-
+            Days this time slot starts on. A slot that runs past midnight
+            still ends the next morning.
+          default:
+          - Sunday
+          - Monday
+          - Tuesday
+          - Wednesday
+          - Thursday
+          - Friday
+          - Saturday
+          selector:
+            select:
+              multiple: true
+              options:
+              - Sunday
+              - Monday
+              - Tuesday
+              - Wednesday
+              - Thursday
+              - Friday
+              - Saturday
+
+        slot_3_brightness:
+          name: Brightness
+          description: >-
+            0 = follow the Brightness and color settings.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        add_slot_4:
+          name: Add another time slot
+          visible:
+          - field: add_slot_2
+            value: true
+          - field: add_slot_3
+            value: true
+          default: false
+          selector:
+            boolean: {}
+
+    section_slot_4:
+      name: Time slot 4
+      icon: mdi:clock-plus-outline
+      visible:
+      - field: add_slot_2
+        value: true
+      - field: add_slot_3
+        value: true
+      - field: add_slot_4
+        value: true
+      input:
+        slot_4_from:
+          name: From
+          default: "18:00:00"
+          selector:
+            time: {}
+
+        slot_4_until:
+          name: Until
+          description: >-
+            Can be after midnight, for example 18:00 until 06:00. The same
+            time as From means all day.
+          default: "22:00:00"
+          selector:
+            time: {}
+
+        slot_4_when:
+          name: Lights on
+          description: >-
+            "Only while it's dark" turns them on when it gets dark inside
+            this slot and off when it gets bright.
+          default: dark
+          selector:
+            select:
+              options:
+              - label: For the whole time slot
+                value: always
+              - label: Only while it's dark
+                value: dark
+
+        slot_4_days:
+          name: Days
+          description: >-
+            Days this time slot starts on. A slot that runs past midnight
+            still ends the next morning.
+          default:
+          - Sunday
+          - Monday
+          - Tuesday
+          - Wednesday
+          - Thursday
+          - Friday
+          - Saturday
+          selector:
+            select:
+              multiple: true
+              options:
+              - Sunday
+              - Monday
+              - Tuesday
+              - Wednesday
+              - Thursday
+              - Friday
+              - Saturday
+
+        slot_4_brightness:
+          name: Brightness
+          description: >-
+            0 = follow the Brightness and color settings.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+    section_dark:
+      name: What counts as dark
+      icon: mdi:weather-night
+      description: >-
+        Used by time slots set to "Only while it's dark".
+      input:
+        dark_source:
+          name: It's dark when
+          default: sun
+          selector:
+            select:
+              options:
+              - label: The sun is down
+                value: sun
+              - label: The light sensor says dark
+                value: lux
+              - label: The sun is down and the light sensor says dark
+                value: sun_and_lux
+
+        solar_elevation_threshold:
+          name: Sun counts as down below
+          description: >-
+            Sun height in degrees. -4 is about dusk; lower waits for a
+            darker sky. Also used while the light sensor is offline.
+          default: -4
+          selector:
+            number:
+              min: -20
+              max: 10
+              step: 0.5
+              unit_of_measurement: °
+
+        lux_sensor:
+          name: Light sensor
+          description: >-
+            If you pick more than one, the first is used.
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain: sensor
+                device_class: illuminance
+
+        lux_on_threshold:
+          name: Dark below
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: 50
+          selector:
+            number:
+              min: 0
+              max: 2000
+              unit_of_measurement: lx
+
+        lux_off_threshold:
+          name: Bright above
+          description: >-
+            Always at least 1.5 × "Dark below", so the lights don't flicker
+            when a cloud passes.
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: 80
+          selector:
+            number:
+              min: 0
+              max: 2000
+              unit_of_measurement: lx
+
+        min_lux_keep_on:
+          name: Never turn off while darker than
+          description: >-
+            0 turns this off.
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 2000
+              unit_of_measurement: lx
+
+        lux_stale_minutes:
+          name: Treat the light sensor as offline after
+          description: >-
+            No reading for this long means it's offline and its last value
+            is ignored. 0 = never.
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 720
+              mode: box
+              unit_of_measurement: minutes
+
+        lux_fallback_to_sun:
+          name: Use the sun while the light sensor is offline
+          visible:
+            field: dark_source
+            operator: in
+            value:
+            - lux
+            - sun_and_lux
+          default: true
+          selector:
+            boolean: {}
 
     section_circadian:
       name: Brightness and color
@@ -607,6 +841,27 @@ triggers:
     id: ambient_recompute
 
   - trigger: time
+    at:
+      - !input slot_2_from
+      - !input slot_2_until
+    enabled: !input add_slot_2
+    id: ambient_recompute
+
+  - trigger: time
+    at:
+      - !input slot_3_from
+      - !input slot_3_until
+    enabled: !input add_slot_3
+    id: ambient_recompute
+
+  - trigger: time
+    at:
+      - !input slot_4_from
+      - !input slot_4_until
+    enabled: !input add_slot_4
+    id: ambient_recompute
+
+  - trigger: time
     at: !input quiet_hours_start
     enabled: !input use_circadian
     id: ambient_recompute
@@ -632,7 +887,6 @@ triggers:
 variables:
 
   light_targets: !input light_targets
-  active_days_var: !input active_days
   self_healing_enabled_var: !input self_healing_enabled
   debug_logging: !input debug_logging
 
@@ -640,18 +894,43 @@ variables:
   presence_off_delay_var: !input presence_off_delay
 
   control_mode: !input control_mode
-  preset_choice: !input preset_choice
-  # The preset alone decides which of time, sun and light sensor count.
-  time_window_enabled: "{{ preset_choice in ['time_only', 'time_and_lux', 'time_or_sun_and_lux', 'or'] }}"
-  on_time: !input on_time
-  off_time: !input off_time
-  on_str: "{{ on_time ~ ':00' if (on_time | length == 5) else on_time }}"
-  off_str: "{{ off_time ~ ':00' if (off_time | length == 5) else off_time }}"
+  # Time slots. Slot 1 keeps the original From/Until/Days keys. A slot
+  # further down the chain only counts while every "Add another time slot"
+  # switch above it is on.
+  add_slot_2: !input add_slot_2
+  add_slot_3: !input add_slot_3
+  add_slot_4: !input add_slot_4
+  slot_list:
+    - enabled: true
+      from: !input on_time
+      until: !input off_time
+      when: !input slot_1_when
+      days: !input active_days
+      brightness: !input slot_1_brightness
+    - enabled: "{{ add_slot_2 | bool }}"
+      from: !input slot_2_from
+      until: !input slot_2_until
+      when: !input slot_2_when
+      days: !input slot_2_days
+      brightness: !input slot_2_brightness
+    - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) }}"
+      from: !input slot_3_from
+      until: !input slot_3_until
+      when: !input slot_3_when
+      days: !input slot_3_days
+      brightness: !input slot_3_brightness
+    - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) and (add_slot_4 | bool) }}"
+      from: !input slot_4_from
+      until: !input slot_4_until
+      when: !input slot_4_when
+      days: !input slot_4_days
+      brightness: !input slot_4_brightness
+  slots_enabled: "{{ slot_list | selectattr('enabled', 'eq', true) | list }}"
 
-  solar_enabled: "{{ preset_choice in ['sun_only', 'sun_and_lux', 'time_or_sun_and_lux', 'or'] }}"
+  dark_source: !input dark_source
   solar_threshold: !input solar_elevation_threshold
 
-  lux_enabled: "{{ preset_choice in ['lux_only', 'sun_and_lux', 'time_and_lux', 'time_or_sun_and_lux', 'or'] }}"
+  lux_enabled: "{{ dark_source in ['lux', 'sun_and_lux'] }}"
   lux_sensor_list: !input lux_sensor
   lux_sensor: "{{ (lux_sensor_list | first) if lux_sensor_list else none }}"
   lux_on_threshold: !input lux_on_threshold
@@ -686,9 +965,6 @@ variables:
   block_auto_off_entities_var: !input block_auto_off_entities
 
   now_str: "{{ now().strftime('%H:%M:%S') }}"
-  # Days only limit turning on (and fading). Turning off always works, so a
-  # window that runs past midnight into an unchecked day still ends.
-  day_active: "{{ now().strftime('%A') | lower in (active_days_var | map('lower') | list) }}"
 
   # ---------------------------------------------------------------------------
   # LIGHT ID EXTRACTION — expands entity_id/device_id/area_id from the
@@ -738,69 +1014,95 @@ variables:
 
   lux_value: "{{ states(lux_sensor) | float(99999) if lux_ok else 99999 }}"
 
-  time_window_active: >
-    {% set now_t = strptime(now_str, '%H:%M:%S').time() %}
-    {% set on_t = strptime(on_str, '%H:%M:%S').time() %}
-    {% set off_t = strptime(off_str, '%H:%M:%S').time() %}
-    {% if not time_window_enabled %}
-      false
-    {% elif on_t < off_t %}
-      {{ now_t >= on_t and now_t < off_t }}
-    {% else %}
-      {{ now_t >= on_t or now_t < off_t }}
-    {% endif %}
-
-  time_wants_on: "{{ time_window_active | bool }}"
-  time_wants_off: "{{ time_window_enabled and not (time_window_active | bool) }}"
-  sun_wants_on: "{{ sun_elev <= solar_threshold if solar_enabled else false }}"
-  sun_wants_off: "{{ sun_elev > solar_threshold if solar_enabled else false }}"
-  # Dead sensor + fallback: the sun casts the lux vote instead.
-  lux_wants_on: >
+  sun_down: "{{ sun_elev <= solar_threshold }}"
+  # Dead sensor + fallback: the sun casts the light sensor's vote instead.
+  lux_dark: >
     {% if not lux_enabled %} {{ false }}
     {% elif lux_use_sun %} {{ sun_elev <= solar_threshold }}
     {% else %} {{ lux_value <= lux_on_threshold }}
     {% endif %}
   # "Bright" never overlaps "dark" and is always at least 1.5 × "Dark below".
-  lux_wants_off: >
+  lux_bright: >
     {% if not lux_enabled %} {{ false }}
     {% elif lux_use_sun %} {{ sun_elev > solar_threshold }}
     {% else %} {{ lux_value > lux_on_threshold and lux_value >= lux_bright_at }}
     {% endif %}
+  # Dark and bright never overlap. Between "Dark below" and "Bright above"
+  # neither is true, so the lights stay as they are.
+  is_dark: >
+    {% if dark_source == 'lux' %} {{ lux_dark | bool }}
+    {% elif dark_source == 'sun_and_lux' %} {{ (sun_down | bool) and (lux_dark | bool) }}
+    {% else %} {{ sun_down | bool }}
+    {% endif %}
+  is_bright: >
+    {% if dark_source == 'lux' %} {{ lux_bright | bool }}
+    {% elif dark_source == 'sun_and_lux' %} {{ not (sun_down | bool) or (lux_bright | bool) }}
+    {% else %} {{ not (sun_down | bool) }}
+    {% endif %}
 
-  preset_on: >
-    {% set p = preset_choice %}
-    {{ (
-      (p == 'always') or
-      (p == 'time_only' and time_wants_on) or
-      (p == 'lux_only' and lux_wants_on) or
-      (p == 'sun_only' and sun_wants_on) or
-      (p == 'or' and (time_wants_on or lux_wants_on or sun_wants_on)) or
-      (p == 'sun_and_lux' and (sun_wants_on and lux_wants_on)) or
-      (p == 'time_and_lux' and (time_wants_on and lux_wants_on)) or
-      (p == 'time_or_sun_and_lux' and (time_wants_on or (sun_wants_on and lux_wants_on)))
-    ) | bool }}
+  # Each enabled time slot gets an "on" and an "off" vote.
+  #   active: inside From-Until, on a day the slot started on. The part of
+  #           an overnight slot after midnight belongs to the day before.
+  #   on:     active, and dark if the slot is "Only while it's dark".
+  #   off:    not active, or bright for a dark-only slot.
+  # "on" needs active; "off" needs not active or bright, and dark and bright
+  # never overlap, so a slot never votes on and off at once.
+  slot_states: >
+    {% set n = now() %}
+    {% set now_s = n.strftime('%H:%M:%S') %}
+    {% set today = n.strftime('%A') | lower %}
+    {% set yesterday = (n - timedelta(days=1)).strftime('%A') | lower %}
+    {% set ns = namespace(out=[]) %}
+    {% for s in slots_enabled %}
+      {% set f = s['from'] | string %}
+      {% set f = (f ~ ':00') if f | length == 5 else f[:8] %}
+      {% set u = s['until'] | string %}
+      {% set u = (u ~ ':00') if u | length == 5 else u[:8] %}
+      {% if f < u %}
+        {% set in_range = f <= now_s < u %}
+        {% set start_day = today %}
+      {% elif f > u %}
+        {% set in_range = now_s >= f or now_s < u %}
+        {% set start_day = today if now_s >= f else yesterday %}
+      {% else %}
+        {% set in_range = true %}
+        {% set start_day = today %}
+      {% endif %}
+      {% set day_ok = start_day in (s['days'] | map('lower') | list) %}
+      {% set active = in_range and day_ok %}
+      {% if s['when'] == 'dark' %}
+        {% set on = active and (is_dark | bool) %}
+        {% set off = (not active) or (is_bright | bool) %}
+      {% else %}
+        {% set on = active %}
+        {% set off = not active %}
+      {% endif %}
+      {% set ns.out = ns.out + [{'from': f, 'until': u, 'on': on, 'off': off,
+                                 'brightness': s['brightness'] | int(0)}] %}
+    {% endfor %}
+    {{ ns.out }}
 
-  # "Off" is the opposite of the preset's "on" rule: for an "or" preset every
-  # part must say off, for an "and" preset one part is enough. Before 0.9.0
-  # the "or" presets turned off as soon as one part said off, so at the end
-  # time on a dark evening they asked for on and off at once and the
-  # 5-minute re-check toggled the lights every 5 minutes.
-  preset_off_rule: >
-    {% set p = preset_choice %}
-    {{ (
-      (p == 'time_only' and time_wants_off) or
-      (p == 'lux_only' and lux_wants_off) or
-      (p == 'sun_only' and sun_wants_off) or
-      (p == 'or' and (time_wants_off and lux_wants_off and sun_wants_off)) or
-      (p == 'sun_and_lux' and (sun_wants_off and lux_wants_off)) or
-      (p == 'time_and_lux' and (time_wants_off or lux_wants_off)) or
-      (p == 'time_or_sun_and_lux' and (time_wants_off and (sun_wants_off or lux_wants_off)))
-    ) | bool }}
+  # Lights are on while any time slot says on.
+  preset_on: "{{ slot_states | selectattr('on', 'eq', true) | list | count > 0 }}"
+  # Off only once every slot says off (the opposite of the "on" rule).
+  preset_off_rule: >-
+    {{ slot_states | count > 0
+       and slot_states | selectattr('off', 'eq', false) | list | count == 0 }}
 
   # Safeguard against toggling: the schedule never asks for off while it
   # also asks for on, whatever the settings. Without this, any overlap makes
   # every run undo the last one.
   preset_off: "{{ (preset_off_rule | bool) and not (preset_on | bool) }}"
+
+  # Brightness of the first slot that is on and has its own brightness.
+  # 0 = follow the Brightness and color settings.
+  slot_brightness: >-
+    {{ slot_states | selectattr('on', 'eq', true)
+       | selectattr('brightness', 'gt', 0) | map(attribute='brightness')
+       | first | default(0) }}
+  # Fade lights that are on when either the time of day or a time slot's
+  # own brightness sets the level.
+  adjust_enabled: "{{ (use_circadian | bool) or (slot_brightness | int > 0) }}"
 
   # ---------------------------------------------------------------------------
   # CIRCADIAN BRIGHTNESS / COLOR
@@ -812,12 +1114,17 @@ variables:
        (now_str >= quiet_hours_start and now_str < quiet_hours_end) }}
   target_brightness_pct: >
     {% set raw = quiet_hours_brightness + (day_brightness - quiet_hours_brightness) * day_fraction %}
-    {{ [raw, quiet_hours_brightness] | min if in_quiet_hours else raw }}
+    {% if slot_brightness | int > 0 %}
+      {{ slot_brightness | int }}
+    {% else %}
+      {{ [raw, quiet_hours_brightness] | min if in_quiet_hours else raw }}
+    {% endif %}
   target_kelvin: "{{ (quiet_hours_kelvin + (day_kelvin - quiet_hours_kelvin) * day_fraction) | round(0) }}"
 
-  # Lights that are ON but not yet at the current circadian target (brightness
-  # off by more than 3 %, or color temperature off by more than 100 K). Lights
-  # already close to target are left alone so we don't spam the bulbs.
+  # Lights that are ON but not yet at the current target (brightness off by
+  # more than 3 %, or color temperature off by more than 100 K when following
+  # the time of day). Lights already close to target are left alone so we
+  # don't spam the bulbs.
   lights_needing_circadian_update: >
     {% set ns = namespace(out=[]) %}
     {% set tb = target_brightness_pct | float(0) %}
@@ -827,7 +1134,7 @@ variables:
         {% set b = state_attr(eid, 'brightness') %}
         {% set k = state_attr(eid, 'color_temp_kelvin') %}
         {% set b_off = b is number and ((b / 255 * 100) - tb) | abs > 3 %}
-        {% set k_off = k is number and (k - tk) | abs > 100 %}
+        {% set k_off = (use_circadian | bool) and k is number and (k - tk) | abs > 100 %}
         {% if b_off or k_off %}
           {% set ns.out = ns.out + [eid] %}
         {% endif %}
@@ -900,7 +1207,8 @@ variables:
        if this is defined and this and this.last_changed is defined else '' }}
   clock_trigger_minutes: >
     {% set ns = namespace(m=[]) %}
-    {% set times = ([on_time, off_time] if time_window_enabled else [])
+    {% set times = (slots_enabled | map(attribute='from') | list)
+         + (slots_enabled | map(attribute='until') | list)
          + ([quiet_hours_start, quiet_hours_end] if use_circadian else [])
          + ([off_block_end_var] if enable_off_block_window_var else []) %}
     {% for t in times %}
@@ -993,7 +1301,8 @@ actions:
             trigger_id={{ trigger.id if trigger.id is defined else 'none' }}
             light_ids={{ light_ids }} any_on={{ any_on }} all_off={{ all_off }}
             preset_on={{ preset_on }} preset_off={{ preset_off }} preset_off_rule={{ preset_off_rule }}
-            day_active={{ day_active }} started_at={{ started_at }} lux_bright_at={{ lux_bright_at }}
+            slot_states={{ slot_states }} is_dark={{ is_dark }} is_bright={{ is_bright }} slot_brightness={{ slot_brightness }}
+            started_at={{ started_at }} lux_bright_at={{ lux_bright_at }}
             presence_configured={{ presence_configured }} presence_active={{ presence_active }}
             presence_off_and_delay_elapsed={{ presence_off_and_delay_elapsed }} ambient_off_ignores_presence={{ ambient_off_ignores_presence_var }}
             media_playing={{ media_playing }} off_block_active={{ off_block_active }}
@@ -1013,24 +1322,33 @@ actions:
         sequence:
           - if:
               - condition: template
-                value_template: "{{ not (day_active | bool) or media_playing or manual_override_blocks_on_var or not (preset_on | bool) }}"
+                value_template: "{{ media_playing or manual_override_blocks_on_var or not (preset_on | bool) }}"
             then:
-              - stop: Blocked by an unchecked day, media guard, manual override / block entity, or ambient conditions.
+              - stop: Blocked by media guard, manual override / block entity, or no time slot says on.
           - if:
               - condition: template
                 value_template: "{{ any_on | bool }}"
             then:
               - stop: Already on - circadian updates for lights that are on are handled by the recompute/self-healing path.
-          - if:
-              - condition: template
-                value_template: "{{ use_circadian }}"
-            then:
-              - action: light.turn_on
-                target: !input light_targets
-                data:
-                  brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
-                  color_temp_kelvin: "{{ target_kelvin | int }}"
-            else:
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ use_circadian }}"
+                sequence:
+                  - action: light.turn_on
+                    target: !input light_targets
+                    data:
+                      brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
+                      color_temp_kelvin: "{{ target_kelvin | int }}"
+              - conditions:
+                  - condition: template
+                    value_template: "{{ slot_brightness | int > 0 }}"
+                sequence:
+                  - action: light.turn_on
+                    target: !input light_targets
+                    data:
+                      brightness_pct: "{{ slot_brightness | int }}"
+            default:
               - action: light.turn_on
                 target: !input light_targets
 
@@ -1090,7 +1408,7 @@ actions:
         sequence:
           - variables:
               should_force_on: >-
-                {{ (day_active | bool) and (preset_on | bool) and (all_off | bool)
+                {{ (preset_on | bool) and (all_off | bool)
                    and (not presence_configured or presence_active)
                    and not manual_override_blocks_on_var
                    and not media_playing }}
@@ -1100,7 +1418,7 @@ actions:
                    and not manual_override_blocks_off_var
                    and not media_playing and not off_block_active and not lux_keep_on_active }}
               should_refresh_circadian: >-
-                {{ (day_active | bool) and (use_circadian | bool)
+                {{ (adjust_enabled | bool)
                    and (lights_needing_circadian_update | length > 0)
                    and not media_playing
                    and not (history_blocks_off_var | bool) }}
@@ -1109,16 +1427,25 @@ actions:
                   - condition: template
                     value_template: "{{ should_force_on }}"
                 sequence:
-                  - if:
-                      - condition: template
-                        value_template: "{{ use_circadian }}"
-                    then:
-                      - action: light.turn_on
-                        target: !input light_targets
-                        data:
-                          brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
-                          color_temp_kelvin: "{{ target_kelvin | int }}"
-                    else:
+                  - choose:
+                      - conditions:
+                          - condition: template
+                            value_template: "{{ use_circadian }}"
+                        sequence:
+                          - action: light.turn_on
+                            target: !input light_targets
+                            data:
+                              brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
+                              color_temp_kelvin: "{{ target_kelvin | int }}"
+                      - conditions:
+                          - condition: template
+                            value_template: "{{ slot_brightness | int > 0 }}"
+                        sequence:
+                          - action: light.turn_on
+                            target: !input light_targets
+                            data:
+                              brightness_pct: "{{ slot_brightness | int }}"
+                    default:
                       - action: light.turn_on
                         target: !input light_targets
               - conditions:

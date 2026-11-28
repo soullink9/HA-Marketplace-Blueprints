@@ -4,6 +4,27 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.10.0
+
+### Adaptive Lights (v0.10.0)
+
+- **Time slots** replace the single "Lights should be on" rule. A light
+  can now follow up to four time slots, for example on from 06:00 to
+  08:30, then on at dusk and off at 22:00. You see one slot at a time;
+  **Add another time slot** shows the next one.
+- Each slot has its own From and Until (the same time means all day),
+  **Lights on** for the whole slot or only while it's dark, its own
+  **Days**, and an optional **Brightness** for while that slot is on.
+- New section **What counts as dark**: the sun is down, the light sensor
+  says dark, or both. The light sensor settings moved here.
+- A slot's Days are the days it starts on, so an overnight slot runs into
+  the next morning even if that day is unchecked.
+- Lights are on while any slot says on and off once none does, so the
+  no-toggling safeguard still holds for any mix of slots.
+- **Breaking:** the old rule list is gone. After re-importing, open each
+  Adaptive Lights automation and set its time slots and what counts as
+  dark. Slot 1 keeps your From, Until and Days.
+
 ## 0.9.1
 
 ### Adaptive Lights (v0.9.1)

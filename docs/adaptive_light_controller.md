@@ -12,32 +12,40 @@ for your answers are shown.
    - **A schedule only:** lights simply follow the schedule.
 2. **Presence** (sensors only): pick the sensors and how long the room must
    be empty before the lights go off.
-3. **When lights should be on:** pick one rule. Only its settings appear.
+3. **When lights should be on:** set the first time slot. Use **Add
+   another time slot** to show the next one, up to four. Each slot has:
+   - **From** and **Until**. Until can be after midnight. The same time
+     for both means all day.
+   - **Lights on:** for the whole time slot, or only while it's dark.
+   - **Days** the slot starts on. A slot that runs past midnight still
+     ends the next morning.
+   - **Brightness:** 0 follows the Brightness and color settings; any
+     other value is used while this slot keeps the lights on.
+4. **What counts as dark:** the sun is down, the light sensor says dark,
+   or both. Only slots set to "Only while it's dark" use it.
 
-| Rule | Settings shown |
-|---|---|
-| Any time someone is there (presence only) | none |
-| Between set times | From, Until |
-| When the sun is down | Sun counts as down below |
-| When the room is dark (light sensor) | Light sensor settings |
-| When the sun is down and the room is dark | Sun and light sensor settings |
-| Between set times, once it's dark (light sensor) | From, Until, light sensor settings |
-| Between set times, or when the sun is down and the room is dark | All three |
-| Between set times, when the sun is down, or when the room is dark | All three |
+Lights are on while any time slot says on, and go off once none does.
 
 That's a working setup. Everything below is optional and collapsed.
 
 ## Common setups
 
-- **Hallway or closet light:** presence sensors, "Any time someone is there".
-- **Living room in the evening:** presence sensors, "When the sun is down".
-- **Porch light:** schedule only, "When the sun is down".
-- **Night light:** schedule only, "Between set times".
-- **Yard or string lights, on at dusk and off at bedtime:** schedule only,
-  "Between set times, once it's dark". Set **From** to the earliest time
-  they may come on (for example 16:00) and **Until** to bedtime (for
-  example 22:00). They come on when it gets dark after From, go off at
-  Until, and stay off until From the next day.
+- **Hallway or closet light:** presence sensors, one slot from 00:00 until
+  00:00 (all day), for the whole time slot.
+- **Living room in the evening:** presence sensors, one all-day slot, only
+  while it's dark (the sun is down).
+- **Porch light:** schedule only, one all-day slot, only while it's dark.
+- **Night light:** schedule only, one slot, for example 21:00 until 06:00,
+  for the whole time slot.
+- **Yard or string lights, on in the morning and again from dusk to
+  bedtime:** schedule only, two slots:
+  - Slot 1: 06:00 until 08:30, for the whole time slot.
+  - Slot 2: 15:00 until 22:00, only while it's dark, with a light sensor
+    or the sun as "dark".
+
+  They're on from 06:00 to 08:30, come on when it gets dark after 15:00,
+  and go off at 22:00. Set slot 1 to "Only while it's dark" too if you
+  only want them on in the morning while it's still dark.
 
 ## Optional sections
 
@@ -51,23 +59,23 @@ That's a working setup. Everything below is optional and collapsed.
   turn off during set hours.
 - **Advanced:** the 5-minute re-check and debug logging.
 
-## Rules with "or"
+## How slots combine
 
-"Or" rules keep the lights on while any part says on. With "Between set
-times, or when the sun is down and the room is dark", lights stay on after
-Until for as long as it's dark, so they're on all night. For lights that
-should go off at a set time even in the dark, use "Between set times, once
-it's dark".
+Each slot is on inside its times (and only while it's dark, if set that
+way). A dark-only slot turns off when it gets bright or at Until. Lights
+stay on while any slot is on, so overlapping slots simply join up.
 
 The automation never asks for on and off at the same time, so it can't
-toggle the lights back and forth, whatever the settings.
+toggle the lights back and forth, whatever the settings. Between "Dark
+below" and "Bright above" a dark-only slot is neither on nor off, and the
+lights stay as they are.
 
 A light reading must stay dark or bright for 2 minutes before it switches
 the lights, and "Bright above" is always at least 1.5 × "Dark below", so a
 passing cloud doesn't flicker them.
 
-Unchecked **Days** only stop the lights turning on. They still turn off,
-so a window that runs past midnight into an unchecked day still ends.
+A slot's **Days** are the days it starts on. A slot from 18:00 until 06:00
+with only Sunday checked runs Sunday evening until Monday 06:00.
 
 ## When the light sensor goes offline
 
@@ -80,8 +88,8 @@ the sun while the light sensor is offline** on, the sun takes its place.
 
 A change with no automation behind it looks manual (physical switches look
 like this). The automation's own timed runs look the same, so a change in
-the first 10 seconds of a 5-minute mark, or of one of your set times, is
-treated as the automation's own.
+the first 10 seconds of a 5-minute mark, or of any time slot's From or
+Until, is treated as the automation's own.
 
 After a restart, every light looks freshly changed. Changes in the first 5
 minutes after Home Assistant starts (or automations reload) aren't counted
