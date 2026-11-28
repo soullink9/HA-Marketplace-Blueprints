@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.11.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.12.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.11.0
+  name: Adaptive Lights – Automatic Room Lighting · v0.12.0
   description: >
-    **Version 0.11.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.12.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
@@ -227,7 +227,9 @@ blueprint:
           name: Lights on
           description: >-
             "Only while it's dark" turns them on when it gets dark inside
-            this slot and off when it gets bright.
+            this slot. "Only if it's dark at the start" turns them on only
+            in the first 15 minutes, and leaves them off if it's already
+            light. Both turn off when it gets bright.
           default: dark
           selector:
             select:
@@ -236,6 +238,8 @@ blueprint:
                 value: always
               - label: Only while it's dark
                 value: dark
+              - label: Only if it's dark at the start, until it's bright
+                value: start_dark
 
         active_days:
           name: Days
@@ -274,6 +278,33 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
+        slot_1_random:
+          name: Start and end up to this much later
+          description: >-
+            A different random amount each day, so the lights don't switch
+            at exactly the same time. 0 = exactly on time.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 120
+              mode: slider
+              unit_of_measurement: minutes
+
+        slot_1_end_with:
+          name: End early when any of these turn on
+          description: >-
+            For example a bed sensor: the slot ends for the night once
+            you're in bed, even if you get up again.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
+
         add_slot_2:
           name: Add another time slot
           default: false
@@ -306,7 +337,9 @@ blueprint:
           name: Lights on
           description: >-
             "Only while it's dark" turns them on when it gets dark inside
-            this slot and off when it gets bright.
+            this slot. "Only if it's dark at the start" turns them on only
+            in the first 15 minutes, and leaves them off if it's already
+            light. Both turn off when it gets bright.
           default: dark
           selector:
             select:
@@ -315,6 +348,8 @@ blueprint:
                 value: always
               - label: Only while it's dark
                 value: dark
+              - label: Only if it's dark at the start, until it's bright
+                value: start_dark
 
         slot_2_days:
           name: Days
@@ -353,6 +388,33 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
+        slot_2_random:
+          name: Start and end up to this much later
+          description: >-
+            A different random amount each day, so the lights don't switch
+            at exactly the same time. 0 = exactly on time.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 120
+              mode: slider
+              unit_of_measurement: minutes
+
+        slot_2_end_with:
+          name: End early when any of these turn on
+          description: >-
+            For example a bed sensor: the slot ends for the night once
+            you're in bed, even if you get up again.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
+
         add_slot_3:
           name: Add another time slot
           visible:
@@ -390,7 +452,9 @@ blueprint:
           name: Lights on
           description: >-
             "Only while it's dark" turns them on when it gets dark inside
-            this slot and off when it gets bright.
+            this slot. "Only if it's dark at the start" turns them on only
+            in the first 15 minutes, and leaves them off if it's already
+            light. Both turn off when it gets bright.
           default: dark
           selector:
             select:
@@ -399,6 +463,8 @@ blueprint:
                 value: always
               - label: Only while it's dark
                 value: dark
+              - label: Only if it's dark at the start, until it's bright
+                value: start_dark
 
         slot_3_days:
           name: Days
@@ -436,6 +502,33 @@ blueprint:
               max: 100
               mode: slider
               unit_of_measurement: '%'
+
+        slot_3_random:
+          name: Start and end up to this much later
+          description: >-
+            A different random amount each day, so the lights don't switch
+            at exactly the same time. 0 = exactly on time.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 120
+              mode: slider
+              unit_of_measurement: minutes
+
+        slot_3_end_with:
+          name: End early when any of these turn on
+          description: >-
+            For example a bed sensor: the slot ends for the night once
+            you're in bed, even if you get up again.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
 
         add_slot_4:
           name: Add another time slot
@@ -478,7 +571,9 @@ blueprint:
           name: Lights on
           description: >-
             "Only while it's dark" turns them on when it gets dark inside
-            this slot and off when it gets bright.
+            this slot. "Only if it's dark at the start" turns them on only
+            in the first 15 minutes, and leaves them off if it's already
+            light. Both turn off when it gets bright.
           default: dark
           selector:
             select:
@@ -487,6 +582,8 @@ blueprint:
                 value: always
               - label: Only while it's dark
                 value: dark
+              - label: Only if it's dark at the start, until it's bright
+                value: start_dark
 
         slot_4_days:
           name: Days
@@ -524,6 +621,33 @@ blueprint:
               max: 100
               mode: slider
               unit_of_measurement: '%'
+
+        slot_4_random:
+          name: Start and end up to this much later
+          description: >-
+            A different random amount each day, so the lights don't switch
+            at exactly the same time. 0 = exactly on time.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 120
+              mode: slider
+              unit_of_measurement: minutes
+
+        slot_4_end_with:
+          name: End early when any of these turn on
+          description: >-
+            For example a bed sensor: the slot ends for the night once
+            you're in bed, even if you get up again.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
 
     section_dark:
       name: What counts as dark
@@ -1033,6 +1157,30 @@ triggers:
     enabled: !input use_bed
     id: ambient_recompute
 
+  # A slot's "End early" entity turning on ends the slot right away.
+  - trigger: state
+    entity_id: !input slot_1_end_with
+    to: "on"
+    id: ambient_recompute
+
+  - trigger: state
+    entity_id: !input slot_2_end_with
+    to: "on"
+    enabled: !input add_slot_2
+    id: ambient_recompute
+
+  - trigger: state
+    entity_id: !input slot_3_end_with
+    to: "on"
+    enabled: !input add_slot_3
+    id: ambient_recompute
+
+  - trigger: state
+    entity_id: !input slot_4_end_with
+    to: "on"
+    enabled: !input add_slot_4
+    id: ambient_recompute
+
   - trigger: time_pattern
     minutes: "/5"
     enabled: !input self_healing_enabled
@@ -1069,24 +1217,32 @@ variables:
       when: !input slot_1_when
       days: !input active_days
       brightness: !input slot_1_brightness
+      random: !input slot_1_random
+      end_with: !input slot_1_end_with
     - enabled: "{{ add_slot_2 | bool }}"
       from: !input slot_2_from
       until: !input slot_2_until
       when: !input slot_2_when
       days: !input slot_2_days
       brightness: !input slot_2_brightness
+      random: !input slot_2_random
+      end_with: !input slot_2_end_with
     - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) }}"
       from: !input slot_3_from
       until: !input slot_3_until
       when: !input slot_3_when
       days: !input slot_3_days
       brightness: !input slot_3_brightness
+      random: !input slot_3_random
+      end_with: !input slot_3_end_with
     - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) and (add_slot_4 | bool) }}"
       from: !input slot_4_from
       until: !input slot_4_until
       when: !input slot_4_when
       days: !input slot_4_days
       brightness: !input slot_4_brightness
+      random: !input slot_4_random
+      end_with: !input slot_4_end_with
   slots_enabled: "{{ slot_list | selectattr('enabled', 'eq', true) | list }}"
 
   dark_source: !input dark_source
@@ -1248,44 +1404,71 @@ variables:
     {% endif %}
 
   # Each enabled time slot gets an "on" and an "off" vote.
-  #   active: inside From-Until, on a day the slot started on. The part of
-  #           an overnight slot after midnight belongs to the day before.
-  #   on:     active, and dark if the slot is "Only while it's dark".
-  #   off:    not active, or bright for a dark-only slot.
-  # "on" needs active; "off" needs not active or bright, and dark and bright
-  # never overlap, so a slot never votes on and off at once.
+  #   active: inside From-Until, on a day the slot started on (the part of
+  #           an overnight slot after midnight belongs to the day before),
+  #           and not ended early by one of its "End early" entities.
+  #   on:     active, and dark if the slot is "Only while it's dark". For
+  #           "Only if it's dark at the start": dark, and either within 15
+  #           minutes of the start or the lights are already on.
+  #   off:    not active, or bright for a dark slot.
+  # "on" needs active (and dark for dark slots); "off" needs not active or
+  # bright, and dark and bright never overlap, so a slot never votes on
+  # and off at once.
+  #
+  # Random delay: each day gets its own delay from 0 to the slot's
+  # maximum, worked out from the date, so every run that day agrees on it.
+  # Both From and Until move by that delay. Changes happen at the 5-minute
+  # re-check, so the actual time is rounded to the next 5-minute mark.
   slot_states: >
     {% set n = now() %}
-    {% set now_s = n.strftime('%H:%M:%S') %}
-    {% set today = n.strftime('%A') | lower %}
-    {% set yesterday = (n - timedelta(days=1)).strftime('%A') | lower %}
     {% set ns = namespace(out=[]) %}
     {% for s in slots_enabled %}
+      {% set idx = loop.index %}
       {% set f = s['from'] | string %}
       {% set f = (f ~ ':00') if f | length == 5 else f[:8] %}
       {% set u = s['until'] | string %}
       {% set u = (u ~ ':00') if u | length == 5 else u[:8] %}
-      {% if f < u %}
-        {% set in_range = f <= now_s < u %}
-        {% set start_day = today %}
-      {% elif f > u %}
-        {% set in_range = now_s >= f or now_s < u %}
-        {% set start_day = today if now_s >= f else yesterday %}
-      {% else %}
-        {% set in_range = true %}
-        {% set start_day = today %}
+      {% set r = s['random'] | int(0) %}
+      {% set days = s['days'] | map('lower') | list %}
+      {% set w = namespace(active=false, start=none) %}
+      {% for back in [1, 0] %}
+        {% set d = n - timedelta(days=back) %}
+        {% set seed = d.strftime('%Y%j') | int %}
+        {% set delay = ((seed * 2654435761 + idx * 40503) % 4294967296) % (r + 1) if r > 0 else 0 %}
+        {% set start = today_at(f) - timedelta(days=back) + timedelta(minutes=delay) %}
+        {% set end = today_at(u) - timedelta(days=back) + timedelta(minutes=delay) %}
+        {% if end <= start %}{% set end = end + timedelta(days=1) %}{% endif %}
+        {% if start <= n < end and d.strftime('%A') | lower in days %}
+          {% set w.active = true %}
+          {% set w.start = start %}
+        {% endif %}
+      {% endfor %}
+      {# Ended early: an entity is on now, or went from on to off since the
+         slot started (so it was on during the slot). #}
+      {% set e = namespace(ended=false) %}
+      {% if w.active %}
+        {% for eid in (s['end_with'] or []) %}
+          {% set st = states[eid] %}
+          {% if st and (st.state == 'on' or (st.state == 'off' and st.last_changed > w.start)) %}
+            {% set e.ended = true %}
+          {% endif %}
+        {% endfor %}
       {% endif %}
-      {% set day_ok = start_day in (s['days'] | map('lower') | list) %}
-      {% set active = in_range and day_ok %}
+      {% set active = w.active and not e.ended %}
       {% if s['when'] == 'dark' %}
         {% set on = active and (is_dark | bool) %}
+        {% set off = (not active) or (is_bright | bool) %}
+      {% elif s['when'] == 'start_dark' %}
+        {% set early = active and (n - w.start).total_seconds() < 900 %}
+        {% set on = active and (is_dark | bool) and (early or (any_on | bool)) %}
         {% set off = (not active) or (is_bright | bool) %}
       {% else %}
         {% set on = active %}
         {% set off = not active %}
       {% endif %}
-      {% set ns.out = ns.out + [{'from': f, 'until': u, 'on': on, 'off': off,
-                                 'brightness': s['brightness'] | int(0)}] %}
+      {% set ns.out = ns.out + [{'from': f, 'until': u, 'active': active, 'ended': e.ended,
+                                 'start': (w.start.strftime('%H:%M') if w.start else ''),
+                                 'on': on, 'off': off, 'brightness': s['brightness'] | int(0)}] %}
     {% endfor %}
     {{ ns.out }}
 

@@ -4,6 +4,21 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.12.0
+
+### Adaptive Lights (v0.12.0)
+
+- Time slots can start and end at a **random time**: **Start and end up
+  to this much later** picks a new delay each day, from 0 to the minutes
+  you set, and moves both From and Until by it.
+- **End early when any of these turn on:** for example a bed sensor. The
+  slot ends for the night once you're in bed, even if you get up again.
+- New **Lights on** choice **Only if it's dark at the start, until it's
+  bright**: the lights come on only in the first 15 minutes of the slot,
+  so a light morning leaves them off, and they turn off once it's bright.
+- These all keep the no-toggling safeguard: a slot never asks for on and
+  off at the same time.
+
 ## 0.11.0
 
 ### Adaptive Lights (v0.11.0)

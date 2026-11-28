@@ -21,6 +21,13 @@ for your answers are shown.
      ends the next morning.
    - **Brightness:** 0 follows the Brightness and color settings; any
      other value is used while this slot keeps the lights on.
+   - **Start and end up to this much later:** a random delay, different
+     each day, so the lights don't switch at the same minute every day.
+     It needs **Re-check every 5 minutes** (on by default), and the
+     actual time lands on the next 5-minute mark.
+   - **End early when any of these turn on:** for example a bed sensor.
+     The slot is over for the night once you're in bed, even if you get
+     up again. A nap during the slot ends it too.
 4. **What counts as dark:** the sun is down, the light sensor says dark,
    or both. Only slots set to "Only while it's dark" use it.
 
@@ -44,8 +51,11 @@ That's a working setup. Everything below is optional and collapsed.
     or the sun as "dark".
 
   They're on from 06:00 to 08:30, come on when it gets dark after 15:00,
-  and go off at 22:00. Set slot 1 to "Only while it's dark" too if you
-  only want them on in the morning while it's still dark.
+  and go off at 22:00. For the morning, "Only if it's dark at the start,
+  until it's bright" turns them on only if it's still dark at From and
+  off once it's light. Add a random delay so they don't switch at the
+  same minute every day, and your bed sensor under "End early" to turn
+  them off when you go to bed.
 
 ## Bed sensor
 
