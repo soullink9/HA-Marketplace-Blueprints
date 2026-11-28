@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.10.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.11.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.10.0
+  name: Adaptive Lights – Automatic Room Lighting · v0.11.0
   description: >
-    **Version 0.10.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.11.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
@@ -45,6 +45,15 @@ blueprint:
               - label: A schedule only
                 value: schedule
 
+        use_bed:
+          name: Use a bed sensor
+          description: >-
+            Dim bed light while you're in bed, a night light when you get
+            up at night, and a gentle start in the morning.
+          default: false
+          selector:
+            boolean: {}
+
     section_presence:
       name: Presence
       icon: mdi:motion-sensor
@@ -86,6 +95,112 @@ blueprint:
           default: true
           selector:
             boolean: {}
+
+    section_bed:
+      name: Bed
+      icon: mdi:bed
+      visible:
+        field: use_bed
+        value: true
+      input:
+        bed_sensor:
+          name: Bed sensor
+          description: >-
+            If you pick more than one, the first is used.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain:
+                - binary_sensor
+                - input_boolean
+
+        bed_lights:
+          name: Bed and night lights
+          description: >-
+            The lights used while you're in bed and for the night light. The
+            other lights turn off.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain: light
+
+        bed_brightness:
+          name: Brightness in bed
+          description: >-
+            The most the bed lights go to while you're in bed.
+          default: 15
+          selector:
+            number:
+              min: 1
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        bed_auto_off_minutes:
+          name: Turn off after being in bed for
+          description: >-
+            0 = never; turn them off yourself.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 240
+              mode: slider
+              unit_of_measurement: minutes
+
+        night_start:
+          name: Night starts
+          description: >-
+            At night, getting into bed turns the lights off, and getting up
+            turns on only the night light.
+          default: "23:00:00"
+          selector:
+            time: {}
+
+        night_end:
+          name: Night ends
+          default: "05:30:00"
+          selector:
+            time: {}
+
+        night_light_brightness:
+          name: Night light brightness
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        wake_brightness:
+          name: Brightness after getting up in the morning
+          description: >-
+            All lights start at this level after you get out of bed in the
+            morning, then go to their normal level.
+          default: 15
+          selector:
+            number:
+              min: 1
+              max: 100
+              mode: slider
+              unit_of_measurement: '%'
+
+        wake_minutes:
+          name: Gentle start lasts
+          description: >-
+            0 turns the gentle start off.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 120
+              mode: slider
+              unit_of_measurement: minutes
 
     section_schedule:
       name: When lights should be on
@@ -555,6 +670,19 @@ blueprint:
           selector:
             boolean: {}
 
+        bright_mornings:
+          name: Full daytime brightness in the morning
+          description: >-
+            From the middle of the night until midday, use the daytime
+            brightness and color instead of following the sun. Quiet hours
+            still apply.
+          visible:
+            field: use_circadian
+            value: true
+          default: false
+          selector:
+            boolean: {}
+
         day_brightness:
           name: Daytime brightness
           visible:
@@ -627,6 +755,8 @@ blueprint:
 
         quiet_hours_end:
           name: Quiet hours end
+          description: >-
+            The same time as the start means no quiet hours.
           visible:
             field: use_circadian
             value: true
@@ -871,6 +1001,38 @@ triggers:
     enabled: !input use_circadian
     id: ambient_recompute
 
+  # Bed: a 3-second hold so turning over doesn't count as getting up.
+  - trigger: state
+    entity_id: !input bed_sensor
+    to: "on"
+    for:
+      seconds: 3
+    enabled: !input use_bed
+    id: bed_in
+
+  - trigger: state
+    entity_id: !input bed_sensor
+    to: "off"
+    for:
+      seconds: 3
+    enabled: !input use_bed
+    id: bed_out
+
+  - trigger: state
+    entity_id: !input bed_sensor
+    to: "on"
+    for:
+      minutes: !input bed_auto_off_minutes
+    enabled: !input use_bed
+    id: bed_timer
+
+  - trigger: time
+    at:
+      - !input night_start
+      - !input night_end
+    enabled: !input use_bed
+    id: ambient_recompute
+
   - trigger: time_pattern
     minutes: "/5"
     enabled: !input self_healing_enabled
@@ -990,6 +1152,51 @@ variables:
     {{ ns.lights }}
 
   any_on: "{{ light_ids | select('is_state', 'on') | list | count > 0 }}"
+
+  # ---------------------------------------------------------------------------
+  # BED — which lights are used and at what level, depending on whether
+  # you're in bed, up at night, just up in the morning, or none of these.
+  # ---------------------------------------------------------------------------
+  use_bed_var: !input use_bed
+  bed_sensor_list: !input bed_sensor
+  bed_sensor: "{{ (bed_sensor_list | first) if bed_sensor_list else none }}"
+  bed_enabled: "{{ (use_bed_var | bool) and bed_sensor is not none }}"
+  bed_lights_var: !input bed_lights
+  bed_brightness_var: !input bed_brightness
+  bed_auto_off_minutes_var: !input bed_auto_off_minutes
+  night_start_var: !input night_start
+  night_end_var: !input night_end
+  night_light_brightness_var: !input night_light_brightness
+  wake_brightness_var: !input wake_brightness
+  wake_minutes_var: !input wake_minutes
+  bed_occupied: "{{ (bed_enabled | bool) and is_state(bed_sensor, 'on') }}"
+  in_night: >
+    {% set s = (night_start_var | string)[:8] %}
+    {% set e = (night_end_var | string)[:8] %}
+    {% if s < e %} {{ s <= now_str < e }}
+    {% elif s > e %} {{ now_str >= s or now_str < e }}
+    {% else %} {{ false }}
+    {% endif %}
+  sun_rising: "{{ state_attr('sun.sun', 'rising') | bool(false) }}"
+  # Out of bed for less than "Gentle start lasts", in the morning (the sun
+  # is rising) and after the night has ended.
+  waking: >
+    {% set st = states[bed_sensor] if bed_sensor else none %}
+    {{ (bed_enabled | bool) and st is not none and st.state == 'off'
+       and wake_minutes_var | int > 0 and (sun_rising | bool) and not (in_night | bool)
+       and (now() - st.last_changed).total_seconds() < wake_minutes_var | int * 60 }}
+  bed_mode: >-
+    {% if not (bed_enabled | bool) %}normal
+    {% elif bed_occupied | bool %}bed
+    {% elif in_night | bool %}night
+    {% elif waking | bool %}wake
+    {% else %}normal{% endif %}
+  # Bed and night light use only the bed lights (all lights if none are picked).
+  active_light_ids: >-
+    {% set picked = light_ids | select('in', bed_lights_var) | list %}
+    {{ (picked if picked else light_ids) if bed_mode in ['bed', 'night'] else light_ids }}
+  inactive_on_ids: >-
+    {{ light_ids | reject('in', active_light_ids) | select('is_state', 'on') | list }}
   all_off: "{{ light_ids | select('is_state', 'on') | list | count == 0 }}"
 
   # ---------------------------------------------------------------------------
@@ -1100,14 +1307,18 @@ variables:
     {{ slot_states | selectattr('on', 'eq', true)
        | selectattr('brightness', 'gt', 0) | map(attribute='brightness')
        | first | default(0) }}
-  # Fade lights that are on when either the time of day or a time slot's
-  # own brightness sets the level.
-  adjust_enabled: "{{ (use_circadian | bool) or (slot_brightness | int > 0) }}"
+  # Fade lights that are on when the time of day, a time slot's own
+  # brightness or the bed sets the level.
+  adjust_enabled: >-
+    {{ (use_circadian | bool) or (slot_brightness | int > 0) or bed_mode != 'normal' }}
 
   # ---------------------------------------------------------------------------
   # CIRCADIAN BRIGHTNESS / COLOR
   # ---------------------------------------------------------------------------
-  day_fraction: "{{ [[sun_elev / 20, 1] | min, 0] | max }}"
+  bright_mornings_var: !input bright_mornings
+  day_fraction: >-
+    {{ 1 if (bright_mornings_var | bool) and (sun_rising | bool)
+       else [[sun_elev / 20, 1] | min, 0] | max }}
   in_quiet_hours: >
     {{ (now_str >= quiet_hours_start or now_str < quiet_hours_end)
        if quiet_hours_start > quiet_hours_end else
@@ -1119,7 +1330,21 @@ variables:
     {% else %}
       {{ [raw, quiet_hours_brightness] | min if in_quiet_hours else raw }}
     {% endif %}
-  target_kelvin: "{{ (quiet_hours_kelvin + (day_kelvin - quiet_hours_kelvin) * day_fraction) | round(0) }}"
+  base_kelvin: "{{ (quiet_hours_kelvin + (day_kelvin - quiet_hours_kelvin) * day_fraction) | round(0) }}"
+  # What the lights are set to: the bed modes override the normal level.
+  # In bed: no brighter than "Brightness in bed". Night light: its own level.
+  # Gentle start: its own level. Bed and night light are the warmest color.
+  light_brightness_pct: >-
+    {% set normal = target_brightness_pct | float(100) if (use_circadian | bool or slot_brightness | int > 0) else 100 %}
+    {% if bed_mode == 'bed' %}{{ [normal, bed_brightness_var | float] | min | round(0) | int }}
+    {% elif bed_mode == 'night' %}{{ night_light_brightness_var | int }}
+    {% elif bed_mode == 'wake' %}{{ wake_brightness_var | int }}
+    {% else %}{{ normal | round(0) | int }}{% endif %}
+  target_kelvin: >-
+    {{ quiet_hours_kelvin | int if bed_mode in ['bed', 'night'] else base_kelvin | int }}
+  # Send a brightness whenever something sets one.
+  send_brightness: >-
+    {{ (use_circadian | bool) or (slot_brightness | int > 0) or bed_mode != 'normal' }}
 
   # Lights that are ON but not yet at the current target (brightness off by
   # more than 3 %, or color temperature off by more than 100 K when following
@@ -1127,9 +1352,9 @@ variables:
   # don't spam the bulbs.
   lights_needing_circadian_update: >
     {% set ns = namespace(out=[]) %}
-    {% set tb = target_brightness_pct | float(0) %}
+    {% set tb = light_brightness_pct | float(0) %}
     {% set tk = target_kelvin | float(0) %}
-    {% for eid in light_ids %}
+    {% for eid in active_light_ids %}
       {% if is_state(eid, 'on') %}
         {% set b = state_attr(eid, 'brightness') %}
         {% set k = state_attr(eid, 'color_temp_kelvin') %}
@@ -1210,7 +1435,8 @@ variables:
     {% set times = (slots_enabled | map(attribute='from') | list)
          + (slots_enabled | map(attribute='until') | list)
          + ([quiet_hours_start, quiet_hours_end] if use_circadian else [])
-         + ([off_block_end_var] if enable_off_block_window_var else []) %}
+         + ([off_block_end_var] if enable_off_block_window_var else [])
+         + ([night_start_var, night_end_var] if use_bed_var else []) %}
     {% for t in times %}
       {% set ns.m = ns.m + [(t | string)[:5]] %}
     {% endfor %}
@@ -1310,24 +1536,32 @@ actions:
             lux_keep_on_active={{ lux_keep_on_active }}
             history_blocks_on={{ history_blocks_on_var }} history_blocks_off={{ history_blocks_off_var }}
             block_entities_block_on={{ block_entities_block_on_var }} block_entities_block_off={{ block_entities_block_off_var }}
-            target_brightness_pct={{ target_brightness_pct }} target_kelvin={{ target_kelvin }}
+            bed_mode={{ bed_mode }} bed_occupied={{ bed_occupied }} in_night={{ in_night }} waking={{ waking }}
+            active_light_ids={{ active_light_ids }} inactive_on_ids={{ inactive_on_ids }}
+            light_brightness_pct={{ light_brightness_pct }} target_kelvin={{ target_kelvin }}
             circadian_update_needed={{ lights_needing_circadian_update }}
 
   - choose:
 
-      # ---- Presence ON ----
+      # ---- Presence ON, or getting out of bed ----
       - conditions:
           - condition: trigger
-            id: presence_on
+            id:
+              - presence_on
+              - bed_out
         sequence:
           - if:
               - condition: template
-                value_template: "{{ media_playing or manual_override_blocks_on_var or not (preset_on | bool) }}"
+                value_template: >-
+                  {{ media_playing or manual_override_blocks_on_var or not (preset_on | bool)
+                     or bed_mode == 'bed' }}
             then:
-              - stop: Blocked by media guard, manual override / block entity, or no time slot says on.
+              - stop: Blocked by media guard, manual override / block entity, being in bed, or no time slot says on.
+          # Getting out of bed with the bed light on brings the other lights
+          # back (or switches to the night light), so only presence stops here.
           - if:
               - condition: template
-                value_template: "{{ any_on | bool }}"
+                value_template: "{{ (any_on | bool) and trigger.id == 'presence_on' }}"
             then:
               - stop: Already on - circadian updates for lights that are on are handled by the recompute/self-healing path.
           - choose:
@@ -1336,21 +1570,88 @@ actions:
                     value_template: "{{ use_circadian }}"
                 sequence:
                   - action: light.turn_on
-                    target: !input light_targets
+                    target:
+                      entity_id: "{{ active_light_ids }}"
                     data:
-                      brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
+                      brightness_pct: "{{ light_brightness_pct | int }}"
                       color_temp_kelvin: "{{ target_kelvin | int }}"
               - conditions:
                   - condition: template
-                    value_template: "{{ slot_brightness | int > 0 }}"
+                    value_template: "{{ send_brightness }}"
                 sequence:
                   - action: light.turn_on
-                    target: !input light_targets
+                    target:
+                      entity_id: "{{ active_light_ids }}"
                     data:
-                      brightness_pct: "{{ slot_brightness | int }}"
+                      brightness_pct: "{{ light_brightness_pct | int }}"
             default:
               - action: light.turn_on
-                target: !input light_targets
+                target:
+                  entity_id: "{{ active_light_ids }}"
+          # In bed or for the night light, the other lights go off.
+          - if:
+              - condition: template
+                value_template: "{{ inactive_on_ids | count > 0 }}"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: "{{ inactive_on_ids }}"
+
+      # ---- Got into bed ----
+      # At night: everything off. Otherwise: only the bed lights stay on,
+      # no brighter than "Brightness in bed".
+      - conditions:
+          - condition: trigger
+            id: bed_in
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ not (bed_enabled | bool) or not (any_on | bool) or media_playing or manual_override_blocks_off_var }}"
+            then:
+              - stop: Bed not used, lights already off, or blocked by media guard / manual override / block entity.
+          - if:
+              - condition: template
+                value_template: "{{ in_night | bool }}"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: "{{ light_ids | select('is_state', 'on') | list }}"
+              - stop: Night, everything off.
+          - if:
+              - condition: template
+                value_template: "{{ inactive_on_ids | count > 0 }}"
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: "{{ inactive_on_ids }}"
+          - variables:
+              bed_lights_on: "{{ active_light_ids | select('is_state', 'on') | list }}"
+          - if:
+              - condition: template
+                value_template: "{{ bed_lights_on | count > 0 }}"
+            then:
+              - action: light.turn_on
+                target:
+                  entity_id: "{{ bed_lights_on }}"
+                data:
+                  brightness_pct: "{{ light_brightness_pct | int }}"
+
+      # ---- In bed for "Turn off after being in bed for" ----
+      - conditions:
+          - condition: trigger
+            id: bed_timer
+        sequence:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ not (bed_enabled | bool) or bed_auto_off_minutes_var | int == 0
+                     or not (bed_occupied | bool) or not (any_on | bool)
+                     or media_playing or manual_override_blocks_off_var }}
+            then:
+              - stop: Timer off, not in bed, lights off, or blocked.
+          - action: light.turn_off
+            target:
+              entity_id: "{{ light_ids | select('is_state', 'on') | list }}"
 
       # ---- Presence OFF (fires only after every sensor stayed clear for the full delay) ----
       # The delay lives in the trigger itself (state trigger with "for"), so Home
@@ -1408,7 +1709,7 @@ actions:
         sequence:
           - variables:
               should_force_on: >-
-                {{ (preset_on | bool) and (all_off | bool)
+                {{ (preset_on | bool) and (all_off | bool) and bed_mode != 'bed'
                    and (not presence_configured or presence_active)
                    and not manual_override_blocks_on_var
                    and not media_playing }}
@@ -1433,21 +1734,32 @@ actions:
                             value_template: "{{ use_circadian }}"
                         sequence:
                           - action: light.turn_on
-                            target: !input light_targets
+                            target:
+                              entity_id: "{{ active_light_ids }}"
                             data:
-                              brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
+                              brightness_pct: "{{ light_brightness_pct | int }}"
                               color_temp_kelvin: "{{ target_kelvin | int }}"
                       - conditions:
                           - condition: template
-                            value_template: "{{ slot_brightness | int > 0 }}"
+                            value_template: "{{ send_brightness }}"
                         sequence:
                           - action: light.turn_on
-                            target: !input light_targets
+                            target:
+                              entity_id: "{{ active_light_ids }}"
                             data:
-                              brightness_pct: "{{ slot_brightness | int }}"
+                              brightness_pct: "{{ light_brightness_pct | int }}"
                     default:
                       - action: light.turn_on
-                        target: !input light_targets
+                        target:
+                          entity_id: "{{ active_light_ids }}"
+                  # In bed or for the night light, the other lights go off.
+                  - if:
+                      - condition: template
+                        value_template: "{{ inactive_on_ids | count > 0 }}"
+                    then:
+                      - action: light.turn_off
+                        target:
+                          entity_id: "{{ inactive_on_ids }}"
               - conditions:
                   - condition: template
                     value_template: "{{ should_force_off }}"
@@ -1460,13 +1772,35 @@ actions:
                   - condition: template
                     value_template: "{{ should_refresh_circadian }}"
                 sequence:
-                  - action: light.turn_on
-                    target:
-                      entity_id: "{{ lights_needing_circadian_update }}"
-                    data:
-                      brightness_pct: "{{ target_brightness_pct | round(0) | int }}"
-                      color_temp_kelvin: "{{ target_kelvin | int }}"
-                      transition: "{{ circadian_transition_seconds | int }}"
+                  - if:
+                      - condition: template
+                        value_template: "{{ use_circadian }}"
+                    then:
+                      - action: light.turn_on
+                        target:
+                          entity_id: "{{ lights_needing_circadian_update }}"
+                        data:
+                          brightness_pct: "{{ light_brightness_pct | int }}"
+                          color_temp_kelvin: "{{ target_kelvin | int }}"
+                          transition: "{{ circadian_transition_seconds | int }}"
+                    else:
+                      - action: light.turn_on
+                        target:
+                          entity_id: "{{ lights_needing_circadian_update }}"
+                        data:
+                          brightness_pct: "{{ light_brightness_pct | int }}"
+                          transition: "{{ circadian_transition_seconds | int }}"
+          # In bed or for the night light, lights other than the bed lights
+          # go off (unless someone just turned one on by hand).
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ bed_mode in ['bed', 'night'] and inactive_on_ids | count > 0
+                     and not manual_override_blocks_off_var and not media_playing }}
+            then:
+              - action: light.turn_off
+                target:
+                  entity_id: "{{ inactive_on_ids }}"
 
     default: []
 

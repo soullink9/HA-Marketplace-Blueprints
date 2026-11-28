@@ -4,6 +4,27 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.11.0
+
+### Adaptive Lights (v0.11.0)
+
+- New **Bed** section, turned on with **Use a bed sensor**:
+  - **In bed:** only the **Bed and night lights** stay on, no brighter than
+    **Brightness in bed**. The other lights turn off, and the automation
+    doesn't turn lights on while you're in bed.
+  - Optional **Turn off after being in bed for** a set time.
+  - **At night** (Night starts until Night ends): getting up turns on only
+    the bed lights at **Night light brightness**, and getting back into
+    bed turns everything off.
+  - **Gentle start:** after you get out of bed in the morning, all lights
+    start at a low level for a while, then go to their normal level.
+- New **Full daytime brightness in the morning** (Brightness and color):
+  until midday, lights use the daytime brightness and color instead of
+  following the sun, so mornings are bright and evenings stay dim.
+- Quiet hours can be turned off by setting the same start and end time.
+- Fixed: with **Follow the time of day** off, fading to a time slot's
+  brightness also sent a color, which some lights don't support.
+
 ## 0.10.0
 
 ### Adaptive Lights (v0.10.0)

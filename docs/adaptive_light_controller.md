@@ -47,6 +47,29 @@ That's a working setup. Everything below is optional and collapsed.
   and go off at 22:00. Set slot 1 to "Only while it's dark" too if you
   only want them on in the morning while it's still dark.
 
+## Bed sensor
+
+Turn on **Use a bed sensor** in the first section. Then:
+
+- **In bed:** only the **Bed and night lights** stay on, no brighter than
+  **Brightness in bed**. The others turn off. Nothing turns on by itself
+  while you're in bed. **Turn off after being in bed for** turns them off
+  after a while (0 = leave it to you).
+- **At night** (between **Night starts** and **Night ends**): getting up
+  turns on only the bed lights at **Night light brightness**, warm.
+  Getting back into bed turns everything off.
+- **In the morning:** after you get out of bed, all lights start at
+  **Brightness after getting up in the morning** for **Gentle start
+  lasts**, then fade to their normal level.
+
+The bed sensor must be empty or occupied for 3 seconds to count, so
+turning over doesn't switch the lights. Pick the bulbs themselves under
+**Lights**, not a group that holds them, so the bed lights can stay on
+while the others turn off.
+
+For bright mornings and dim evenings without set times, turn on **Full
+daytime brightness in the morning** under Brightness and color.
+
 ## Optional sections
 
 - **Brightness and color:** bright and cool at midday, dim and warm after
