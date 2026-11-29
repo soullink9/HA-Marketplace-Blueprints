@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "V*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 2026.11.29 (its tag must already be pushed)"
+        required: true
+
+# Gitea versions without workflow permissions ignore this key. Then set the repository's default Actions token to
+# read-only and add a RELEASE_TOKEN secret that can only create releases.
+permissions:
+  contents: write
+
+env:
+  # No telemetry from any tool a job runs (gh's opt-out, and DO_NOT_TRACK for the rest). Checked by test_release.py.
+  GH_TELEMETRY: "false"
+  DO_NOT_TRACK: "1"
+  PUBLIC_REPOSITORY: soullink9/HA-Marketplace-Blueprints
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_ROOT_USER_ACTION: ignore
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container:
+      # Debian stable with Python 3.14 (what Home Assistant 2026.11 runs on), pinned by digest.
+      image: python:3.14-trixie@sha256:40bc16b613d4d54b03d301542b3123b855b167a66436bfdc91004e46d3a64043
+    steps:
+      # The tag is checked against the strict date-version pattern before it is used anywhere else.
+      - name: Pick and check the tag
+        id: tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_VERSION:-}" ]]; then tag="v$INPUT_VERSION"; else tag="$GITHUB_REF_NAME"; fi
+          if ! [[ "$tag" =~ ^[vV][0-9]{4}\.(1[0-2]|[1-9])\.(3[01]|[12][0-9]|[1-9])(\.([2-9]|[1-9][0-9]+))?$ ]]; then
+            echo "Not a release tag: $tag" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # Plain git instead of actions/checkout: Gitea workflows use no actions, so releases work when GitHub is down.
+      # The token reaches git only through the environment, never the command line or .git/config.
+      - name: Fetch the tag
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          GITEA_INTERNAL_URL: ${{ vars.GITEA_INTERNAL_URL }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          server="${GITEA_INTERNAL_URL:-$GITHUB_SERVER_URL}"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GITEA_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          git init -q .
+          git fetch -q --depth 1 "$server/$GITHUB_REPOSITORY.git" "refs/tags/$TAG:refs/tags/$TAG"
+          git checkout -q "refs/tags/$TAG"
+
+      - name: Install ruff
+        run: "python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.txt"
+
+      - name: Lint and test
+        run: scripts/check.sh
+
+      - name: Write release notes
+        id: notes
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: python3 scripts/release_notes.py "$TAG" "$PUBLIC_REPOSITORY" release-notes.md >> "$GITHUB_OUTPUT"
+
+      - name: Publish the Gitea release
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          TITLE: ${{ steps.notes.outputs.title }}
+          GITEA_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITEA_TOKEN }}
+          GITEA_INTERNAL_URL: ${{ vars.GITEA_INTERNAL_URL }}
+        run: |
+          GITEA_URL="${GITEA_INTERNAL_URL:-$GITHUB_SERVER_URL}" GITEA_REPOSITORY="$GITHUB_REPOSITORY" \
+            python3 scripts/publish_gitea_release.py "$TAG" "$(git rev-parse HEAD)" "$TITLE" release-notes.md

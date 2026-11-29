@@ -1,8 +1,30 @@
 # Changelog
 
-Each release has a repo version (the git tag). A blueprint's own version
-only changes in releases that change that blueprint, so it shows the
-release it last changed in.
+Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kept their `0.x.y` numbers. A
+blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
+in.
+
+## 2026.11.29
+
+No changes to the blueprints. The repository now follows the same layout and release process as my other Home Assistant
+projects.
+
+- **Versions are now dates.** The next blueprint that changes will show a version such as v2026.12.3 instead of
+  v0.16.0. It still sorts after every earlier version.
+- **New docs layout.** Each blueprint's page and the general pages (Installation, Troubleshooting, Privacy,
+  Development) are listed on the [front page](README.md#documentation). Old `docs/` links have moved to the new
+  page names.
+- **Licence.** The blueprints are now under the [MIT License](LICENSE).
+
+### Repository
+
+- Checks: ruff and standard-library tests for every blueprint (versions, `source_url`, `min_version`, inputs and
+  outside addresses), the docs and the release scripts, run by `scripts/check.sh`.
+- CI and releases: Gitea test and release workflows (no actions), and GitHub CI and release workflows that publish
+  every tag missing a GitHub release. Actions are pinned by SHA, the Gitea image by digest, ruff by hashes. Every
+  workflow switches off telemetry, and a test checks it.
+- New CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1), SECURITY.md, bug report template and
+  `.gitignore`. The icon moved to `docs/images/`.
 
 ## 0.15.0
 
@@ -249,7 +271,7 @@ Safety fixes from a security review.
   Lawn Watering and Zigbee2MQTT Button show v0.5.0 again; their content is
   identical to 0.5.0. Bathroom Fan stays at v0.6.0.
 - From now on, a blueprint's version only goes up in releases that change
-  it (see [docs](docs/README.md#versions)).
+  it (see [docs](docs/Development.md#versions)).
 
 ## 0.6.0
 
@@ -285,7 +307,7 @@ automations keep their settings.
   - Yardian – Fail-safe Lawn Watering → **Lawn Watering – Yardian
     Fail-safe Schedule**
 - Every setting and section has a short, plain-language name and
-  description, following the new [writing and layout guide](docs/STYLE.md).
+  description, following the new [writing and layout guide](docs/Writing-Style.md).
 - Same layout everywhere. The first section covers what you have and what
   you want it to do. Each feature then gets its own section, shown only
   when the feature is on. Tuning and Advanced sections come last and start

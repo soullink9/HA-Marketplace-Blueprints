@@ -1,0 +1,43 @@
+name: Bug report
+description: A blueprint does something it shouldn't, or doesn't do what it should.
+labels: [bug, blueprint]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Your Home Assistant version and the blueprint's version (shown at the end of its name).
+      placeholder: Home Assistant 2026.11.3, Bathroom Fan v0.13.1
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - Adaptive Lights
+        - Curtains
+        - Indoor Air
+        - Bathroom Fan
+        - Zigbee2MQTT Button
+        - Lawn Watering
+        - Docs or something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The settings you use and the steps that lead to the problem.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The automation's trace (⋮ → Traces → Download trace) or the debug log. Check it for anything private first.
+      render: text

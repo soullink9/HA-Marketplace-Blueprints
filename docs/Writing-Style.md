@@ -6,7 +6,7 @@ and it just works.
 
 ## Names
 
-- **Blueprint:** `Subject – What it does · vX.Y.Z`, for example
+- **Blueprint:** `Subject – What it does · v<VERSION>`, for example
   `Bathroom Fan – Humidity and Shower Control · v0.5.0`. The subject is the
   thing in the house, not the technology.
 - **Sections:** a short noun phrase in sentence case: `Shower detection`,
@@ -22,7 +22,7 @@ and it just works.
 
 ## Descriptions
 
-- **Blueprint:** first line is `**Version X.Y.Z** · [What's new](…)`, then
+- **Blueprint:** first line is `**Version <VERSION>** · [What's new](…)`, then
   one or two sentences on what it does and what you need.
 - **Section:** only when the name isn't enough, in one sentence.
 - **Setting:** one short sentence, two at most. Say what it does or when to
