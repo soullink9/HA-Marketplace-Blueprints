@@ -4,6 +4,17 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.13.2
+
+### Adaptive Lights (v0.13.2)
+
+- **End early when any of these turn on** no longer ends a slot after a
+  restart. A restart gives every sensor a fresh "off", which looked like
+  someone had been in bed since the slot started, so the slot ended
+  without anyone getting in bed and the lights never came on. An "off"
+  within 5 minutes of the automation starting up is now ignored. Getting
+  into bed during the slot still ends it, as before.
+
 ## 0.13.1
 
 ### Bathroom Fan (v0.13.1)

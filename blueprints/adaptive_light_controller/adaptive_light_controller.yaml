@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.12.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.13.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.12.0
+  name: Adaptive Lights – Automatic Room Lighting · v0.13.2
   description: >
-    **Version 0.12.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.13.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
@@ -1444,12 +1444,24 @@ variables:
         {% endif %}
       {% endfor %}
       {# Ended early: an entity is on now, or went from on to off since the
-         slot started (so it was on during the slot). #}
+         slot started (so it was on during the slot). A restart (or a
+         reload) gives every entity a fresh "off" at the same moment this
+         automation's own state is rewritten, so an "off" within 5 minutes
+         of that is not counted: it says nothing about the entity having
+         been on. #}
+      {% set started = as_datetime(this.last_changed | string, none)
+           if this is defined and this and this.last_changed is defined
+           else none %}
       {% set e = namespace(ended=false) %}
       {% if w.active %}
         {% for eid in (s['end_with'] or []) %}
           {% set st = states[eid] %}
-          {% if st and (st.state == 'on' or (st.state == 'off' and st.last_changed > w.start)) %}
+          {% set from_startup = started is not none
+               and ((st.last_changed - started).total_seconds() | abs) < 300
+               if st else false %}
+          {% if st and (st.state == 'on'
+                        or (st.state == 'off' and st.last_changed > w.start
+                            and not from_startup)) %}
             {% set e.ended = true %}
           {% endif %}
         {% endfor %}
