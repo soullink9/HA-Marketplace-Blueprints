@@ -4,6 +4,21 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.15.0
+
+### Adaptive Lights (v0.15.0)
+
+- **Restarts no longer turn the lights on.** After a restart the bed and
+  presence sensors come back from "unknown", which looked like getting out
+  of bed (or walking in), so the lights came on. Only a real change from
+  occupied to empty now counts as getting up.
+- **Getting up needs presence too** (new, in the Bed section): getting out
+  of bed turns lights on only if a presence sensor also sees you. At
+  night, presence alone turns on the night light only within 2 minutes of
+  getting out of bed. Off by default.
+- **Out of bed for** (new, in the Bed section): how long the bed must read
+  empty before it counts as getting up. 3 seconds by default, as before.
+
 ## 0.14.0
 
 ### Zigbee2MQTT Button (v0.14.0)

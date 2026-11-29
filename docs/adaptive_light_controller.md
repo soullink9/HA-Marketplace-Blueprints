@@ -73,8 +73,17 @@ Turn on **Use a bed sensor** in the first section. Then:
   **Brightness after getting up in the morning** for **Gentle start
   lasts**, then fade to their normal level.
 
-The bed sensor must be empty or occupied for 3 seconds to count, so
-turning over doesn't switch the lights. Pick the bulbs themselves under
+The bed sensor must be occupied for 3 seconds, and empty for **Out of
+bed for** (3 seconds by default), to count, so turning over doesn't
+switch the lights. A sensor coming back after a restart doesn't count as
+getting in or out of bed.
+
+With presence sensors, turn on **Getting up needs presence too** so a
+flaky bed sensor alone can't turn the lights on. Getting out of bed then
+turns lights on only while a presence sensor sees someone. At night,
+presence alone turns on the night light only within 2 minutes of getting
+out of bed, so moving in your sleep doesn't. The trade-off: coming back
+into the bedroom later at night doesn't turn the night light on. Pick the bulbs themselves under
 **Lights**, not a group that holds them, so the bed lights can stay on
 while the others turn off.
 

@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.13.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.15.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.13.2
+  name: Adaptive Lights – Automatic Room Lighting · v0.15.0
   description: >
-    **Version 0.13.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.15.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
@@ -201,6 +201,29 @@ blueprint:
               max: 120
               mode: slider
               unit_of_measurement: minutes
+
+        bed_out_seconds:
+          name: Out of bed for
+          description: >-
+            How long the bed must read empty before it counts as getting
+            up. Raise it if the sensor flickers.
+          default: 3
+          selector:
+            number:
+              min: 1
+              max: 60
+              mode: slider
+              unit_of_measurement: seconds
+
+        bed_needs_presence:
+          name: Getting up needs presence too
+          description: >-
+            Getting out of bed turns lights on only if a presence sensor
+            also sees you. At night, presence alone turns on the night
+            light only within 2 minutes of getting out of bed.
+          default: false
+          selector:
+            boolean: {}
 
     section_schedule:
       name: When lights should be on
@@ -1046,9 +1069,14 @@ blueprint:
 # TRIGGERS
 ###############################################################################
 triggers:
+  # A restart gives sensors a fresh state from "unknown"; that isn't
+  # someone arriving or getting up, so it doesn't count.
   - trigger: state
     entity_id: !input presence_sensors
     to: "on"
+    not_from:
+      - unknown
+      - unavailable
     id: presence_on
 
   - trigger: state
@@ -1125,10 +1153,14 @@ triggers:
     enabled: !input use_circadian
     id: ambient_recompute
 
-  # Bed: a 3-second hold so turning over doesn't count as getting up.
+  # Bed: a hold so turning over doesn't count as getting up, and only
+  # real changes count (not a sensor coming back after a restart).
   - trigger: state
     entity_id: !input bed_sensor
     to: "on"
+    not_from:
+      - unknown
+      - unavailable
     for:
       seconds: 3
     enabled: !input use_bed
@@ -1137,14 +1169,18 @@ triggers:
   - trigger: state
     entity_id: !input bed_sensor
     to: "off"
+    from: "on"
     for:
-      seconds: 3
+      seconds: !input bed_out_seconds
     enabled: !input use_bed
     id: bed_out
 
   - trigger: state
     entity_id: !input bed_sensor
     to: "on"
+    not_from:
+      - unknown
+      - unavailable
     for:
       minutes: !input bed_auto_off_minutes
     enabled: !input use_bed
@@ -1325,6 +1361,8 @@ variables:
   night_light_brightness_var: !input night_light_brightness
   wake_brightness_var: !input wake_brightness
   wake_minutes_var: !input wake_minutes
+  bed_out_seconds_var: !input bed_out_seconds
+  bed_needs_presence_var: !input bed_needs_presence
   bed_occupied: "{{ (bed_enabled | bool) and is_state(bed_sensor, 'on') }}"
   in_night: >
     {% set s = (night_start_var | string)[:8] %}
@@ -1625,6 +1663,30 @@ variables:
   started_at: >-
     {{ (this.last_changed | string)
        if this is defined and this and this.last_changed is defined else '' }}
+
+  # "Getting up needs presence too": getting out of bed turns lights on only
+  # while a presence sensor sees someone, and at night presence alone counts
+  # only within 2 minutes of getting out of bed. A bed "off" from a restart
+  # (within 5 minutes of this automation starting up) is not getting up.
+  getting_up_needs_presence: >-
+    {{ (bed_enabled | bool) and (bed_needs_presence_var | bool) and (presence_configured | bool) }}
+  got_out_of_bed_recently: >-
+    {% set st = states[bed_sensor] if bed_sensor else none %}
+    {% set started = as_datetime(started_at, none) if started_at else none %}
+    {% if st is none or st.state != 'off' %}false
+    {% else %}
+      {% set age = (now() - st.last_changed).total_seconds() %}
+      {% set hold = bed_out_seconds_var | int %}
+      {% set from_startup = started is not none
+           and ((st.last_changed - started).total_seconds() | abs) < 300 %}
+      {{ age >= hold - 1 and age <= hold + 120 and not from_startup }}
+    {% endif %}
+  getting_up_ok: >-
+    {% set tid = trigger.id if trigger is defined and trigger and trigger.id is defined else '' %}
+    {% if not (getting_up_needs_presence | bool) %}true
+    {% elif tid == 'bed_out' %}{{ presence_active | bool }}
+    {% elif bed_mode == 'night' %}{{ (presence_active | bool) and (got_out_of_bed_recently | bool) }}
+    {% else %}true{% endif %}
   clock_trigger_minutes: >
     {% set ns = namespace(m=[]) %}
     {% set times = (slots_enabled | map(attribute='from') | list)
@@ -1732,6 +1794,7 @@ actions:
             history_blocks_on={{ history_blocks_on_var }} history_blocks_off={{ history_blocks_off_var }}
             block_entities_block_on={{ block_entities_block_on_var }} block_entities_block_off={{ block_entities_block_off_var }}
             bed_mode={{ bed_mode }} bed_occupied={{ bed_occupied }} in_night={{ in_night }} waking={{ waking }}
+            getting_up_needs_presence={{ getting_up_needs_presence }} got_out_of_bed_recently={{ got_out_of_bed_recently }} getting_up_ok={{ getting_up_ok }}
             active_light_ids={{ active_light_ids }} inactive_on_ids={{ inactive_on_ids }}
             light_brightness_pct={{ light_brightness_pct }} target_kelvin={{ target_kelvin }}
             circadian_update_needed={{ lights_needing_circadian_update }}
@@ -1749,9 +1812,9 @@ actions:
               - condition: template
                 value_template: >-
                   {{ media_playing or manual_override_blocks_on_var or not (preset_on | bool)
-                     or bed_mode == 'bed' }}
+                     or bed_mode == 'bed' or not (getting_up_ok | bool) }}
             then:
-              - stop: Blocked by media guard, manual override / block entity, being in bed, or no time slot says on.
+              - stop: Blocked by media guard, manual override / block entity, being in bed, getting up not confirmed by presence, or no time slot says on.
           # Getting out of bed with the bed light on brings the other lights
           # back (or switches to the night light), so only presence stops here.
           - if:
@@ -1906,6 +1969,7 @@ actions:
               should_force_on: >-
                 {{ (preset_on | bool) and (all_off | bool) and bed_mode != 'bed'
                    and (not presence_configured or presence_active)
+                   and (getting_up_ok | bool)
                    and not manual_override_blocks_on_var
                    and not media_playing }}
               should_force_off: >-
