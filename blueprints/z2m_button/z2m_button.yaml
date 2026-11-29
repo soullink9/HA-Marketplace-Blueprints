@@ -1,12 +1,13 @@
-# HA-Marketplace-Blueprints v0.5.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v0.14.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Zigbee2MQTT Button – Single, Double, Hold and Release · v0.5.0
+  name: Zigbee2MQTT Button – Single, Double, Hold and Release · v0.14.0
   description: >
-    **Version 0.5.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 0.14.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Runs your actions when a Zigbee2MQTT button is pressed once, pressed
-    twice, held or released. Leave any of them empty to ignore it.
+    twice, held or released. Works with single buttons and with 3-button
+    remotes. Leave any of them empty to ignore it.
   domain: automation
   author: soullink9
   source_url: https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/z2m_button/z2m_button.yaml
@@ -26,6 +27,15 @@ blueprint:
             device:
               filter:
               - integration: mqtt
+
+        use_more_buttons:
+          name: Use buttons 2 and 3
+          description: >-
+            Turn on for a remote with 3 buttons. The actions below are then
+            for button 1.
+          default: false
+          selector:
+            boolean: {}
 
         single_press_action:
           name: Single press
@@ -49,6 +59,59 @@ blueprint:
           name: Release after hold
           description: >-
             For "hold to dim, release to stop". Not every button sends this.
+          visible:
+            field: use_more_buttons
+            value: false
+          default: []
+          selector:
+            action: {}
+
+    section_button_2:
+      name: Button 2
+      icon: mdi:numeric-2-box-outline
+      visible:
+        field: use_more_buttons
+        value: true
+      input:
+        button_2_single_action:
+          name: Single press
+          default: []
+          selector:
+            action: {}
+
+        button_2_double_action:
+          name: Double press
+          default: []
+          selector:
+            action: {}
+
+        button_2_hold_action:
+          name: Hold
+          default: []
+          selector:
+            action: {}
+
+    section_button_3:
+      name: Button 3
+      icon: mdi:numeric-3-box-outline
+      visible:
+        field: use_more_buttons
+        value: true
+      input:
+        button_3_single_action:
+          name: Single press
+          default: []
+          selector:
+            action: {}
+
+        button_3_double_action:
+          name: Double press
+          default: []
+          selector:
+            action: {}
+
+        button_3_hold_action:
+          name: Hold
           default: []
           selector:
             action: {}
@@ -81,12 +144,26 @@ triggers:
     type: action
     subtype: single
 
+  - id: single_press
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 1_single
+
   - id: double_press
     trigger: device
     device_id: !input button_device
     domain: mqtt
     type: action
     subtype: double
+
+  - id: double_press
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 1_double
 
   - id: hold
     trigger: device
@@ -95,12 +172,61 @@ triggers:
     type: action
     subtype: hold
 
+  - id: hold
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 1_hold
+
   - id: release
     trigger: device
     device_id: !input button_device
     domain: mqtt
     type: action
     subtype: release
+
+  - id: button_2_single
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 2_single
+
+  - id: button_2_double
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 2_double
+
+  - id: button_2_hold
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 2_hold
+
+  - id: button_3_single
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 3_single
+
+  - id: button_3_double
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 3_double
+
+  - id: button_3_hold
+    trigger: device
+    device_id: !input button_device
+    domain: mqtt
+    type: action
+    subtype: 3_hold
 
 conditions: []
 
@@ -125,5 +251,35 @@ actions:
           - condition: trigger
             id: release
         sequence: !input release_action
+
+      - conditions:
+          - condition: trigger
+            id: button_2_single
+        sequence: !input button_2_single_action
+
+      - conditions:
+          - condition: trigger
+            id: button_2_double
+        sequence: !input button_2_double_action
+
+      - conditions:
+          - condition: trigger
+            id: button_2_hold
+        sequence: !input button_2_hold_action
+
+      - conditions:
+          - condition: trigger
+            id: button_3_single
+        sequence: !input button_3_single_action
+
+      - conditions:
+          - condition: trigger
+            id: button_3_double
+        sequence: !input button_3_double_action
+
+      - conditions:
+          - condition: trigger
+            id: button_3_hold
+        sequence: !input button_3_hold_action
 
 mode: !input automation_mode

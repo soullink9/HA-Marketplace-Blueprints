@@ -4,6 +4,16 @@ Each release has a repo version (the git tag). A blueprint's own version
 only changes in releases that change that blueprint, so it shows the
 release it last changed in.
 
+## 0.14.0
+
+### Zigbee2MQTT Button (v0.14.0)
+
+- **3-button remotes** such as the MOES 3-key scene switch now work. Turn
+  on **Use buttons 2 and 3** to get single, double and hold actions for
+  buttons 2 and 3. The existing actions are for button 1. Single buttons
+  such as the Third Reality smart button work as before, with no change
+  needed to existing automations.
+
 ## 0.13.2
 
 ### Adaptive Lights (v0.13.2)

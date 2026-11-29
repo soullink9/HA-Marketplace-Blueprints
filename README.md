@@ -54,7 +54,7 @@ off once the room has dried out.
 ### Zigbee2MQTT Button – Single, Double, Hold and Release
 
 Runs your actions when a Zigbee2MQTT button is pressed once, pressed twice,
-held or released.
+held or released. Works with single buttons and 3-button remotes.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fz2m_button%2Fz2m_button.yaml)
 · [Docs](docs/z2m_button.md)
