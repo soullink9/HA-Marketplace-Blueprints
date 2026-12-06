@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v2026.12.6.7 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.6.8 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.7
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.8
   description: >
-    **Version 2026.12.6.7** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.6.8** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns color lamps on and off like Adaptive Lights, with presence
@@ -1724,6 +1724,11 @@ triggers:
     id: start
     event: start
 
+  # Saving the automation plays its (new) mood right away.
+  - trigger: event
+    id: start
+    event_type: automation_reloaded
+
   - trigger: state
     id: lamp_on
     entity_id: !input lamps
@@ -2460,12 +2465,13 @@ variables:
   # play (change the mood of lamps that are on), picked (the picker's
   # mood), off, stop (a lamp was turned off by hand), or nothing.
   act: >-
-    {%- set t = trigger.id %}
+    {%- set t = trigger.id if trigger is defined and trigger.id is defined and trigger.id else 'manual' %}
     {%- set schedule_on = (preset_on | bool) and bed_mode not in ['bed', 'asleep']
          and (not (presence_configured | bool) or (presence_active | bool)) %}
     {%- set schedule_off = (preset_off | bool)
          and (not (presence_configured | bool) or ambient_off_ignores_presence_var or (presence_off_and_delay_elapsed | bool)) %}
-    {%- if t == 'mood' %}{{ 'picked' if picked_key != '' else '' }}
+    {%- if t == 'manual' %}test
+    {%- elif t == 'mood' %}{{ 'picked' if picked_key != '' else '' }}
     {%- elif t == 'lamp_off' %}stop
     {%- elif t == 'lamp_on' %}{{ 'play' if restore_on_turn_on else '' }}
     {%- elif t == 'bed_in' %}
@@ -2509,6 +2515,7 @@ actions:
   - variables:
       key: >-
         {%- set k = 'off' if act == 'off' else (picked_key if act == 'picked' else wanted_key) %}
+        {%- if act == 'test' and k in ['', 'off'] %}{% set k = room_key %}{% endif %}
         {%- if k == 'room' %}{% set k = room_key %}{% endif %}
         {%- if k == 'holiday' %}{% set k = holiday_today or 'cozy' %}{% endif %}
         {%- if use_holidays and holiday_today and k in holiday_replaces %}{% set k = holiday_today %}{% endif %}
@@ -2523,7 +2530,7 @@ actions:
           {{ catalog.get(key, {}) }}
         {%- endif %}
       brightness: >-
-        {%- set own = slot_brightness | int(0) if act in ['on', 'play'] and bed_mode == 'normal' else 0 %}
+        {%- set own = slot_brightness | int(0) if act in ['on', 'play', 'test'] and bed_mode == 'normal' else 0 %}
         {%- set b = own if own > 0 else mood.brightness | default(50) %}
         {{ [1, [100, (b * brightness_scale / 100) | round(0) | int] | min] | max }}
       white: >-
@@ -2556,6 +2563,22 @@ actions:
             [Mood Lamp] {{ zones_missing | join(', ') }}: Zigbee2MQTT doesn't offer zones and effects
             for this lamp yet, so moods play as whole-lamp colors. Add the converter file from the
             Mood Lamp docs (and enable_external_js in Zigbee2MQTT 2.11 or newer), then restart Zigbee2MQTT.
+
+  # Run from the automation's menu: a test that plays the mood right now,
+  # whatever the schedule, and says in the log what it does.
+  - if: "{{ act == 'test' }}"
+    then:
+      - action: system_log.write
+        data:
+          level: warning
+          message: >-
+            [Mood Lamp] Test run: playing {{ key if key not in ['', 'off'] else 'nothing (no mood set)' }}
+            at {{ brightness }}% on {{ lamps | join(', ') }}.
+            {%- if mood.kelvin is defined and white %} It's a white mood, so the lamp's white light.
+            {%- elif zones_on %} Zones: {{ zone_devices | map('device_attr', 'name') | join(', ') }}.
+            {%- elif not use_zones %} "Use the lamp's zones" is off, so whole-lamp colors.
+            {%- elif zones_missing | count > 0 %} Zigbee2MQTT has no zone support for {{ zones_missing | join(', ') }} yet, so whole-lamp colors.
+            {%- else %} No lamp is a Zigbee2MQTT lamp with zones, so whole-lamp colors.{% endif %}
 
   # A lamp turned off by hand: stopping is all there is to do.
   - condition: template
@@ -2698,6 +2721,13 @@ actions:
                       data:
                         topic: "{{ repeat.item }}"
                         payload: "{{ payload }}"
+              - if: "{{ act == 'test' or debug_logging }}"
+                then:
+                  - action: system_log.write
+                    data:
+                      level: "{{ 'warning' if act == 'test' else 'info' }}"
+                      message: >-
+                        [Mood Lamp] Sent to {{ zone_topics | join(', ') }}: {{ payload if payload is string else payload | to_json }}
 
     # Whole lamp: one color at a time, blending slowly from one to the next.
     default:

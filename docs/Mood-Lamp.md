@@ -35,6 +35,39 @@ That's a working setup. The defaults turn the lamps on with Cozy whenever the su
 2. Pick it as the **Mood picker**. Its mood then replaces the **Room's mood**, and choosing one plays it right away.
    **Off** turns the lamps off; the next time the schedule turns them on, the **Room's mood** plays.
 
+## Trying a mood
+
+1. Set the **Room's mood** to the mood you want to see and save. Saving plays the new mood right away if the lamps
+   are on.
+2. To play it now whatever the schedule, open the automation, use the **⋮** menu and choose **Run**. The lamps turn
+   on and play the mood.
+3. Look in **Settings → System → Logs** for two lines that start with `[Mood Lamp]`. The first one says which mood
+   played, at what brightness, and whether the zones were used (and if not, why). With zones, the second one shows
+   exactly what was sent to Zigbee2MQTT. In Zigbee2MQTT, the lamp's state then shows the same `custom_effect` or
+   `custom_scene`.
+
+If the log says the mood was sent but the lamp doesn't change, check the Zigbee2MQTT log for an error at the same
+time. If no `[Mood Lamp]` line appears, open the automation's **Traces** to see where the run stopped.
+
+A clean setup that only needs the lamp and a mood, on from 8 AM to 11 PM:
+
+```yaml
+alias: Living room lamp
+use_blueprint:
+  path: soullink9/mood_lamp.yaml
+  input:
+    lamps:
+      - light.aqara_floor_lamp_t1
+    control_mode: schedule
+    fixed_mood: christmas
+    on_time: "08:00:00"
+    off_time: "23:00:00"
+    slot_1_when: always
+```
+
+Everything else keeps its default, including zones, which are found by themselves. Settings from older versions of
+this blueprint (rules, moments, `use_dark`, `light_sensor`) do nothing anymore, and you can delete them.
+
 ## Common setups
 
 - **Living room in the evening:** a schedule, one all-day slot, only while it's dark, Room's mood Cozy.

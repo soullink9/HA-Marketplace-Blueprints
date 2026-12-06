@@ -4,6 +4,17 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.8
+
+### Mood Lamp (v2026.12.6.8)
+
+- **Test a mood with Run.** Choosing **Run** in the automation's menu plays the mood right away, whatever the
+  schedule, and writes what it did to the log: the mood, the brightness, whether zones were used (or why not) and
+  what was sent to Zigbee2MQTT.
+- **Saving plays the new mood.** After you change the automation and save it, lamps that are on switch to the new mood
+  right away instead of at the next schedule change.
+- **Docs:** a "Trying a mood" section with the test steps and a minimal example setup.
+
 ## 2026.12.6.7
 
 ### Mood Lamp (v2026.12.6.7)
