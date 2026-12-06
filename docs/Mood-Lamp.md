@@ -109,26 +109,15 @@ Zigbee2MQTT releases up to now (zigbee-herdsman-converters 26.140.0) know the la
 1. Download [`zigbee2mqtt/aqara_floor_lamp_t1.js`](../zigbee2mqtt/aqara_floor_lamp_t1.js).
 2. Put it in a folder named `external_converters` next to Zigbee2MQTT's `configuration.yaml` (with the Home Assistant
    add-on that is usually `/config/zigbee2mqtt/`). Create the folder if it isn't there.
-3. On Zigbee2MQTT 2.11 or newer, make sure external converters are allowed. New installs turn them off. Open
-   `configuration.yaml` and look for a line that is exactly `advanced:` at the start of the line (most files have
-   one, with settings such as `log_level` or `network_key` under it). Add `enable_external_js: true` as one more
-   line inside it, indented with the same spaces as the lines already there (usually two spaces, never tabs):
+3. On Zigbee2MQTT 2.11 or newer, make sure external converters are allowed. Open `configuration.yaml` and search
+   for `enable_external_js`:
+   - **Found as `enable_external_js: false`** (new installs write this under `advanced:`): change `false` to `true`.
+     Don't add a second line, because a setting listed twice makes the whole file invalid.
+   - **Not in the file:** nothing to do. Zigbee2MQTT allows external converters unless the file turns them off.
 
-   ```yaml
-   advanced:
-     log_level: info
-     network_key: GENERATE
-     enable_external_js: true
-   ```
-
-   The file may have only one `advanced:` line. Adding a second `advanced:` section, even at the end of the file,
-   makes Zigbee2MQTT refuse to start with "configuration.yaml is invalid". Only if the file has no `advanced:` line
-   at all, add both lines at the end:
-
-   ```yaml
-   advanced:
-     enable_external_js: true
-   ```
+   Zigbee2MQTT refuses to start with "configuration.yaml is invalid" when the file isn't valid YAML, for example when
+   a setting or `advanced:` appears twice, or when a line is indented with a tab or a different number of spaces
+   than the lines around it.
 4. Restart Zigbee2MQTT. Its log should mention the external converter `aqara_floor_lamp_t1.js` at startup, with no
    error.
 5. Check the lamp in Zigbee2MQTT: its description reads "Floor lamp T1 (zones, effects and scenes)", and its
