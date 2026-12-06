@@ -4,6 +4,15 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.2
+
+### Mood Lamp (v2026.12.6.2)
+
+- **No helper needed.** The mood picker is now optional. Choose a **Mood** for the room instead, and the lamps play
+  it whenever they are turned on. Getting dark, light and the TV rules work without a picker too.
+- The Holiday mood's description now says that it plays today's holiday, so all of December up to the 26th is
+  Christmas.
+
 ## 2026.12.6
 
 ### Mood Lamp (v2026.12.6)

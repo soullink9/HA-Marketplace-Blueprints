@@ -1,13 +1,13 @@
-# HA-Marketplace-Blueprints v2026.12.6 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.6.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.2
   description: >
-    **Version 2026.12.6** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.6.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Plays moods on color lamps, from a sleepy night light to a party or the
-    holidays. Pick a mood from a dropdown helper, or let darkness, the TV or
-    the date pick one. Made for the Aqara Floor Lamp T1, and works with any
+    holidays. Set one mood for the room, or pick moods from a dropdown
+    helper, and let darkness, the TV or the date change them. Made for the Aqara Floor Lamp T1, and works with any
     color light. With Zigbee2MQTT it can also paint the lamp's 18 zones.
   domain: automation
   author: soullink9
@@ -30,14 +30,71 @@ blueprint:
               filter:
               - domain: light
 
+        fixed_mood:
+          name: Mood
+          description: >-
+            Plays whenever a lamp is turned on. Not used with a mood picker.
+          default: cozy
+          selector:
+            select:
+              options:
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+
         mood_picker:
           name: Mood picker
           description: >-
-            A dropdown helper with the moods you want, for example Cozy,
-            Party and Sleepy nightlight. Choosing one plays it, and Off
-            turns the lamps off.
+            Optional. A dropdown helper with the moods you want, for
+            example Cozy, Party and Sleepy nightlight. Choosing one plays
+            it, and Off turns the lamps off.
+          default: []
           selector:
             entity:
+              multiple: false
               filter:
               - domain:
                 - input_select
@@ -696,7 +753,9 @@ max_exceeded: silent
 ###############################################################################
 variables:
   lamps: !input lamps
-  mood_picker: !input mood_picker
+  mood_picker_input: !input mood_picker
+  mood_picker: "{{ mood_picker_input if mood_picker_input is string else '' }}"
+  fixed_mood: !input fixed_mood
   use_zones: !input use_zones
   use_holidays: !input use_holidays
   use_custom: !input use_custom
@@ -897,9 +956,12 @@ variables:
       {%- if k.v %}{% set ns.pairs = ns.pairs + [[option, k.v]] %}{% endif %}
     {%- endfor %}
     {{ ns.pairs }}
-  picked_option: "{{ states(mood_picker) }}"
+  picked_option: "{{ states(mood_picker) if mood_picker else '' }}"
   picked_key: >-
     {{ (option_keys | selectattr(0, 'eq', picked_option) | map(attribute=1) | first) | default('', true) }}
+
+  # The room's mood right now: the picker's, or the fixed mood without one.
+  current_key: "{{ picked_key if mood_picker else fixed_mood }}"
 
   # Today's holiday, or '' (US dates; Thanksgiving is the fourth Thursday of
   # November).
@@ -921,19 +983,19 @@ variables:
     {%- set t = trigger.id %}
     {%- set want = namespace(key='', select=false) %}
     {%- if t == 'mood' %}{% set want.key = picked_key %}
-    {%- elif t == 'start' and any_on and picked_key not in ['', 'off'] %}{% set want.key = picked_key %}
-    {%- elif t == 'lamp_on' and restore_on_turn_on and picked_key not in ['', 'off'] %}{% set want.key = picked_key %}
+    {%- elif t == 'start' and any_on and current_key not in ['', 'off'] %}{% set want.key = current_key %}
+    {%- elif t == 'lamp_on' and restore_on_turn_on and current_key not in ['', 'off'] %}{% set want.key = current_key %}
     {%- elif t == 'dark' and not any_on %}{% set want.key = dark_mood %}{% set want.select = true %}
-    {%- elif t == 'light' and off_when_light and any_on and picked_key == dark_mood %}
+    {%- elif t == 'light' and off_when_light and any_on and (picked_key == dark_mood or not mood_picker) %}
       {%- set want.key = 'off' %}{% set want.select = true %}
     {%- elif t == 'rule_1_on' and (any_on or not rules_need_lamp_on) %}
       {%- set want.key = rule_1_mood %}{% set want.select = true %}
     {%- elif t == 'rule_2_on' and (any_on or not rules_need_lamp_on) %}
       {%- set want.key = rule_2_mood %}{% set want.select = true %}
-    {%- elif t == 'rule_1_off' and rule_1_after != 'keep' and picked_key == rule_1_mood
+    {%- elif t == 'rule_1_off' and rule_1_after != 'keep' and (picked_key == rule_1_mood or not mood_picker)
             and rule_1_entities | map('states') | select('in', active_states) | list | count == 0 %}
       {%- set want.key = rule_1_after %}{% set want.select = true %}
-    {%- elif t == 'rule_2_off' and rule_2_after != 'keep' and picked_key == rule_2_mood
+    {%- elif t == 'rule_2_off' and rule_2_after != 'keep' and (picked_key == rule_2_mood or not mood_picker)
             and rule_2_entities | map('states') | select('in', active_states) | list | count == 0 %}
       {%- set want.key = rule_2_after %}{% set want.select = true %}
     {%- endif %}

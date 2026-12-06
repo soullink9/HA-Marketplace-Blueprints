@@ -22,7 +22,7 @@ one imports with one click and updates later with **Re-import blueprint**.
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fadaptive_light_controller%2Fadaptive_light_controller.yaml)
 
-- **Mood Lamp – Scenes, Parties and Holidays.** Plays moods on color lamps, from a sleepy night light to a party or the holidays, picked from a dropdown, by darkness, the TV or the date. Made for the Aqara Floor Lamp T1, including its 18 zones through Zigbee2MQTT. [Docs](docs/Mood-Lamp.md)
+- **Mood Lamp – Scenes, Parties and Holidays.** Plays moods on color lamps, from a sleepy night light to a party or the holidays, one per room or picked from a dropdown, and changed by darkness, the TV or the date. Made for the Aqara Floor Lamp T1, including its 18 zones through Zigbee2MQTT. [Docs](docs/Mood-Lamp.md)
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fmood_lamp%2Fmood_lamp.yaml)
 
