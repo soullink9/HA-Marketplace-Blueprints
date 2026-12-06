@@ -1,0 +1,1296 @@
+# HA-Marketplace-Blueprints v2026.12.6 - https://github.com/soullink9/HA-Marketplace-Blueprints
+blueprint:
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6
+  description: >
+    **Version 2026.12.6** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+
+
+    Plays moods on color lamps, from a sleepy night light to a party or the
+    holidays. Pick a mood from a dropdown helper, or let darkness, the TV or
+    the date pick one. Made for the Aqara Floor Lamp T1, and works with any
+    color light. With Zigbee2MQTT it can also paint the lamp's 18 zones.
+  domain: automation
+  author: soullink9
+  source_url: https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/mood_lamp/mood_lamp.yaml
+  homeassistant:
+    min_version: "2026.11.0"
+
+  input:
+    section_lamp:
+      name: Lamp and mood
+      icon: mdi:floor-lamp
+      input:
+        lamps:
+          name: Lamps
+          description: >-
+            One or more color lamps. They all play the same mood.
+          selector:
+            entity:
+              multiple: true
+              filter:
+              - domain: light
+
+        mood_picker:
+          name: Mood picker
+          description: >-
+            A dropdown helper with the moods you want, for example Cozy,
+            Party and Sleepy nightlight. Choosing one plays it, and Off
+            turns the lamps off.
+          selector:
+            entity:
+              filter:
+              - domain:
+                - input_select
+                - select
+
+        use_zones:
+          name: Paint the lamp's zones
+          description: >-
+            Turn on if the lamp is paired with Zigbee2MQTT. Moods then show
+            as gradients and moving patterns along the lamp.
+          default: false
+          selector:
+            boolean: {}
+
+        use_dark:
+          name: Turn on when it gets dark
+          default: false
+          selector:
+            boolean: {}
+
+        use_rules:
+          name: Change the mood when something turns on
+          description: >-
+            For example Movie night while the TV plays.
+          default: false
+          selector:
+            boolean: {}
+
+        use_holidays:
+          name: Celebrate holidays
+          description: >-
+            On a holiday, play its colors instead of your everyday mood.
+          default: false
+          selector:
+            boolean: {}
+
+        use_custom:
+          name: Add my own mood
+          default: false
+          selector:
+            boolean: {}
+
+    section_zones:
+      name: Zones
+      icon: mdi:gradient-vertical
+      visible:
+        field: use_zones
+        value: true
+      input:
+        zone_devices:
+          name: Lamps in Zigbee2MQTT
+          description: >-
+            The same lamps, picked as devices.
+          default: []
+          selector:
+            device:
+              multiple: true
+              filter:
+              - integration: mqtt
+
+        zone_count:
+          name: Zones per lamp
+          description: >-
+            18 for the Aqara Floor Lamp T1. Zone 1 is at the bottom.
+          default: 18
+          selector:
+            number:
+              min: 1
+              max: 50
+              step: 1
+              unit_of_measurement: zones
+
+        z2m_base_topic:
+          name: Zigbee2MQTT base topic
+          description: >-
+            Only change this if you changed it in Zigbee2MQTT.
+          default: zigbee2mqtt
+          selector:
+            text: {}
+
+    section_dark:
+      name: Getting dark
+      icon: mdi:weather-sunset-down
+      visible:
+        field: use_dark
+        value: true
+      input:
+        light_sensor:
+          name: Light sensor
+          description: >-
+            An outdoor light sensor works best, because the lamp can't
+            fool it.
+          default: []
+          selector:
+            entity:
+              multiple: false
+              filter:
+              - domain: sensor
+                device_class: illuminance
+
+        dark_below:
+          name: Dark below
+          default: 20
+          selector:
+            number:
+              min: 0
+              max: 2000
+              step: 1
+              unit_of_measurement: lx
+
+        dark_minutes:
+          name: Dark for at least
+          description: >-
+            Stops a passing cloud from turning the lamp on.
+          default: 5
+          selector:
+            number:
+              min: 0
+              max: 60
+              step: 1
+              unit_of_measurement: minutes
+
+        dark_mood:
+          name: Mood when it gets dark
+          description: >-
+            Only starts while the lamps are off.
+          default: cozy
+          selector:
+            select:
+              options:
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+
+        off_when_light:
+          name: Turn off when it gets light again
+          description: >-
+            Only if the lamp is still on with the mood above.
+          default: true
+          selector:
+            boolean: {}
+
+        light_above:
+          name: Light above
+          visible:
+            field: off_when_light
+            value: true
+          default: 100
+          selector:
+            number:
+              min: 0
+              max: 5000
+              step: 1
+              unit_of_measurement: lx
+
+    section_rules:
+      name: Mood changes
+      icon: mdi:television-play
+      visible:
+        field: use_rules
+        value: true
+      input:
+        rule_1_entities:
+          name: When any of these turn on
+          description: >-
+            A TV, a switch, a door or anything that turns on or plays.
+          default: []
+          selector:
+            entity:
+              multiple: true
+
+        rule_1_mood:
+          name: Switch to
+          default: movie
+          selector:
+            select:
+              options:
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+              - label: "Off"
+                value: "off"
+
+        rule_1_after:
+          name: When they turn off again
+          default: keep
+          selector:
+            select:
+              options:
+              - label: "Stay in that mood"
+                value: "keep"
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+              - label: "Off"
+                value: "off"
+
+        rule_2_entities:
+          name: Or when any of these turn on
+          default: []
+          selector:
+            entity:
+              multiple: true
+
+        rule_2_mood:
+          name: Switch to
+          default: party
+          selector:
+            select:
+              options:
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+              - label: "Off"
+                value: "off"
+
+        rule_2_after:
+          name: When they turn off again
+          default: keep
+          selector:
+            select:
+              options:
+              - label: "Stay in that mood"
+                value: "keep"
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+              - label: "Holiday (today's, or Cozy)"
+                value: "holiday"
+              - label: "Christmas"
+                value: "christmas"
+              - label: "New Year"
+                value: "new_year"
+              - label: "Valentine's Day"
+                value: "valentines"
+              - label: "St. Patrick's Day"
+                value: "st_patricks"
+              - label: "Fourth of July"
+                value: "fourth_of_july"
+              - label: "Halloween"
+                value: "halloween"
+              - label: "Thanksgiving"
+                value: "thanksgiving"
+              - label: "Hanukkah"
+                value: "hanukkah"
+              - label: "My own mood"
+                value: "custom"
+              - label: "Off"
+                value: "off"
+
+        rule_after_seconds:
+          name: Turned off for at least
+          description: >-
+            So a short pause on the TV doesn't change the mood back.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 600
+              step: 5
+              unit_of_measurement: seconds
+
+        rules_need_lamp_on:
+          name: Only while the lamps are on
+          description: >-
+            Turn off to let these switch the lamps on too.
+          default: true
+          selector:
+            boolean: {}
+
+    section_holidays:
+      name: Holidays
+      icon: mdi:party-popper
+      visible:
+        field: use_holidays
+        value: true
+      input:
+        holiday_replaces:
+          name: On a holiday, play its colors instead of
+          default:
+          - cozy
+          selector:
+            select:
+              multiple: true
+              options:
+              - label: "Cozy"
+                value: "cozy"
+              - label: "Reading"
+                value: "reading"
+              - label: "Focus"
+                value: "focus"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Candlelight"
+                value: "candle"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Romance"
+                value: "romance"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Party"
+                value: "party"
+
+        christmas_from:
+          name: Christmas starts on December
+          description: >-
+            Christmas colors run from this day until December 26.
+          default: 1
+          selector:
+            number:
+              min: 1
+              max: 25
+              step: 1
+              unit_of_measurement: th
+
+    section_custom:
+      name: My own mood
+      icon: mdi:palette
+      visible:
+        field: use_custom
+        value: true
+      input:
+        custom_name:
+          name: Name in the mood picker
+          default: My mood
+          selector:
+            text: {}
+
+        custom_color_1:
+          name: First color
+          default: [255, 0, 120]
+          selector:
+            color_rgb: {}
+
+        custom_color_2:
+          name: Second color
+          default: [120, 0, 255]
+          selector:
+            color_rgb: {}
+
+        custom_color_3:
+          name: Third color
+          default: [0, 180, 255]
+          selector:
+            color_rgb: {}
+
+        custom_brightness:
+          name: Brightness
+          default: 60
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: '%'
+
+        custom_style:
+          name: Movement
+          default: flow
+          selector:
+            select:
+              options:
+              - label: Still
+                value: static
+              - label: Slowly flowing colors
+                value: flow
+              - label: Breathing
+                value: breathe
+              - label: Twinkling
+                value: twinkle
+              - label: Flickering like a flame
+                value: flicker
+              - label: Party
+                value: party
+
+    section_tuning:
+      name: Tuning
+      icon: mdi:tune
+      collapsed: true
+      input:
+        brightness_scale:
+          name: Brightness
+          description: >-
+            Scales every mood, for example 50 in a small room.
+          default: 100
+          selector:
+            number:
+              min: 10
+              max: 200
+              step: 5
+              unit_of_measurement: '%'
+
+        animation_speed:
+          name: Speed of moving moods
+          default: normal
+          selector:
+            select:
+              options:
+              - label: Slow
+                value: slow
+              - label: Normal
+                value: normal
+              - label: Fast
+                value: fast
+
+        fade_seconds:
+          name: Fade into a new mood over
+          default: 2
+          selector:
+            number:
+              min: 0
+              max: 30
+              step: 0.5
+              unit_of_measurement: seconds
+
+        sunrise_minutes:
+          name: Sunrise takes
+          default: 20
+          selector:
+            number:
+              min: 1
+              max: 120
+              step: 1
+              unit_of_measurement: minutes
+
+        restore_on_turn_on:
+          name: Bring the mood back when a lamp is turned on
+          description: >-
+            For example with the lamp's own button or app.
+          default: true
+          selector:
+            boolean: {}
+
+    section_advanced:
+      name: Advanced
+      icon: mdi:cog
+      collapsed: true
+      input:
+        debug_logging:
+          name: Debug logging
+          description: >-
+            Writes one line per run to the Home Assistant log.
+          default: false
+          selector:
+            boolean: {}
+
+mode: restart
+max_exceeded: silent
+
+###############################################################################
+# VARIABLES
+###############################################################################
+variables:
+  lamps: !input lamps
+  mood_picker: !input mood_picker
+  use_zones: !input use_zones
+  use_holidays: !input use_holidays
+  use_custom: !input use_custom
+  zone_devices_input: !input zone_devices
+  zone_count_input: !input zone_count
+  z2m_base_topic: !input z2m_base_topic
+  dark_mood: !input dark_mood
+  off_when_light: !input off_when_light
+  rule_1_entities: !input rule_1_entities
+  rule_1_mood: !input rule_1_mood
+  rule_1_after: !input rule_1_after
+  rule_2_entities: !input rule_2_entities
+  rule_2_mood: !input rule_2_mood
+  rule_2_after: !input rule_2_after
+  rules_need_lamp_on: !input rules_need_lamp_on
+  holiday_replaces: !input holiday_replaces
+  christmas_from: !input christmas_from
+  custom_name: !input custom_name
+  custom_color_1: !input custom_color_1
+  custom_color_2: !input custom_color_2
+  custom_color_3: !input custom_color_3
+  custom_brightness: !input custom_brightness
+  custom_style: !input custom_style
+  brightness_scale: !input brightness_scale
+  animation_speed: !input animation_speed
+  fade_seconds: !input fade_seconds
+  sunrise_minutes: !input sunrise_minutes
+  restore_on_turn_on: !input restore_on_turn_on
+  debug_logging: !input debug_logging
+
+  # Things that "turn on" a mood change: lights and switches, a playing TV,
+  # someone home, an open door.
+  active_states: ["on", "playing", "home", "open"]
+
+  # Every mood. colors are RGB; kelvin is used for white moods, and for
+  # moods with colors when the zones aren't painted. layout: gradient or
+  # stripes along the zones; lit: the share of zones lit, from the bottom.
+  # step: seconds between changes at normal speed. fade: share of the step
+  # spent fading.
+  catalog:
+    cozy:
+      names: [Cozy, Cosy, Relax, Evening, Warm]
+      kelvin: 2200
+      colors: [[255, 140, 40], [255, 105, 45], [255, 175, 95]]
+      brightness: 40
+      style: static
+    reading:
+      names: [Reading, Read]
+      kelvin: 4000
+      colors: []
+      brightness: 90
+      style: static
+    focus:
+      names: [Focus, Work, Bright, Daylight]
+      kelvin: 5500
+      colors: []
+      brightness: 100
+      style: static
+    nightlight:
+      names: [Sleepy nightlight, Nightlight, Night light, Sleepy, Sleep]
+      colors: [[255, 100, 15], [255, 70, 5]]
+      brightness: 3
+      style: static
+      lit: 0.25
+    movie:
+      names: [Movie night, Movie, TV, Cinema]
+      colors: [[50, 20, 255], [120, 0, 255]]
+      brightness: 12
+      style: static
+      lit: 0.4
+    candle:
+      names: [Candlelight, Candle, Fireplace, Fire]
+      colors: [[255, 120, 20], [255, 85, 10], [255, 150, 45]]
+      brightness: 35
+      style: flicker
+      step: 0.4
+    sunset:
+      names: [Sunset, Dusk]
+      colors: [[255, 80, 0], [255, 40, 60], [200, 30, 120], [80, 20, 160]]
+      brightness: 50
+      style: flow
+      step: 6
+    sunrise:
+      names: [Sunrise, Wake up, Wake-up, Morning]
+      colors: [[255, 15, 0], [255, 60, 0], [255, 120, 30], [255, 175, 100]]
+      kelvin: 2700
+      brightness: 80
+      style: sunrise
+    ocean:
+      names: [Ocean, Sea, Underwater]
+      colors: [[0, 60, 255], [0, 170, 200], [0, 220, 170], [0, 110, 255]]
+      brightness: 45
+      style: flow
+      step: 3
+    aurora:
+      names: [Aurora, Northern lights]
+      colors: [[0, 255, 120], [0, 200, 180], [120, 0, 255], [40, 255, 60]]
+      brightness: 45
+      style: flow
+      step: 4
+    romance:
+      names: [Romance, Romantic, Date night]
+      colors: [[255, 0, 60], [255, 40, 120], [200, 0, 30]]
+      brightness: 30
+      style: breathe
+      step: 5
+    rainbow:
+      names: [Rainbow, Pride]
+      colors: [[255, 0, 0], [255, 140, 0], [255, 240, 0], [0, 220, 0], [0, 90, 255], [150, 0, 255]]
+      brightness: 70
+      style: flow
+      step: 1.5
+    party:
+      names: [Party, Party night, Party time, Disco]
+      colors: [[255, 0, 0], [255, 0, 180], [140, 0, 255], [0, 60, 255], [0, 230, 255], [0, 255, 80], [255, 230, 0], [255, 100, 0]]
+      brightness: 100
+      style: party
+      step: 0.8
+    christmas:
+      names: [Christmas, Xmas]
+      colors: [[255, 0, 0], [0, 200, 30], [255, 180, 100]]
+      brightness: 70
+      style: flow
+      layout: stripes
+      step: 2
+      fade: 0.3
+    new_year:
+      names: [New Year, New Year's Eve, New Years, NYE]
+      colors: [[255, 170, 0], [200, 200, 255], [255, 220, 150], [255, 255, 255]]
+      brightness: 80
+      style: twinkle
+      step: 1
+    valentines:
+      names: [Valentine's Day, Valentines, Valentine]
+      colors: [[255, 0, 40], [255, 60, 140], [255, 0, 100]]
+      brightness: 50
+      style: breathe
+      step: 4
+    st_patricks:
+      names: [St. Patrick's Day, St Patricks, Saint Patrick's Day, St Paddy's]
+      colors: [[0, 255, 0], [0, 160, 40], [255, 200, 0], [120, 255, 60]]
+      brightness: 60
+      style: flow
+      step: 3
+    fourth_of_july:
+      names: [Fourth of July, 4th of July, July 4th, Independence Day]
+      colors: [[255, 0, 0], [255, 255, 255], [0, 40, 255]]
+      brightness: 80
+      style: flow
+      layout: stripes
+      step: 2
+      fade: 0.3
+    halloween:
+      names: [Halloween, Spooky]
+      colors: [[255, 80, 0], [130, 0, 255], [80, 255, 0], [255, 50, 0]]
+      brightness: 50
+      style: twinkle
+      step: 1.5
+    thanksgiving:
+      names: [Thanksgiving, Autumn, Fall, Harvest]
+      colors: [[255, 120, 0], [200, 50, 0], [255, 170, 30], [160, 30, 10]]
+      brightness: 50
+      style: static
+    hanukkah:
+      names: [Hanukkah, Chanukah, Hanukah]
+      colors: [[0, 60, 255], [210, 225, 255], [0, 120, 255]]
+      brightness: 60
+      style: flow
+      step: 3
+    holiday:
+      names: [Holiday, Holidays, Celebrate]
+    custom:
+      names: [Custom, My mood, My own mood]
+    "off":
+      names: ["Off", Lamp off, Lamps off, None]
+
+  zone_devices: "{{ zone_devices_input if use_zones else [] }}"
+  zone_count: "{{ zone_count_input | int(18) }}"
+  zones_on: "{{ zone_devices | count > 0 }}"
+  speed_factor: "{{ {'slow': 2, 'fast': 0.5}.get(animation_speed, 1) }}"
+  any_on: "{{ lamps | select('is_state', 'on') | list | count > 0 }}"
+
+  # The picker's options, matched to moods by name, ignoring case, emoji and
+  # punctuation. "Aqara scene 12" (or "Scene 12") starts the lamp's own scene.
+  option_keys: >-
+    {%- set ns = namespace(pairs=[]) %}
+    {%- set custom = (custom_name ~ '') | lower | regex_replace('[^a-z0-9]+', ' ') | trim %}
+    {%- for option in state_attr(mood_picker, 'options') or [] %}
+      {%- set o = (option ~ '') | lower | regex_replace('[^a-z0-9]+', ' ') | trim %}
+      {%- set k = namespace(v='') %}
+      {%- if use_custom and o == custom %}{% set k.v = 'custom' %}{% endif %}
+      {%- for key, mood in catalog.items() if not k.v %}
+        {%- for name in mood.names if not k.v %}
+          {%- if o == (name | lower | regex_replace('[^a-z0-9]+', ' ') | trim) %}{% set k.v = key %}{% endif %}
+        {%- endfor %}
+      {%- endfor %}
+      {%- if not k.v and o is match('^(aqara )?scene [0-9]+$') %}{% set k.v = 'scene' %}{% endif %}
+      {%- if k.v %}{% set ns.pairs = ns.pairs + [[option, k.v]] %}{% endif %}
+    {%- endfor %}
+    {{ ns.pairs }}
+  picked_option: "{{ states(mood_picker) }}"
+  picked_key: >-
+    {{ (option_keys | selectattr(0, 'eq', picked_option) | map(attribute=1) | first) | default('', true) }}
+
+  # Today's holiday, or '' (US dates; Thanksgiving is the fourth Thursday of
+  # November).
+  holiday_today: >-
+    {%- set d = now() %}
+    {%- set thanksgiving = 22 + (3 - d.replace(month=11, day=1).weekday()) % 7 %}
+    {%- if (d.month == 12 and d.day == 31) or (d.month == 1 and d.day == 1) %}new_year
+    {%- elif d.month == 2 and d.day == 14 %}valentines
+    {%- elif d.month == 3 and d.day == 17 %}st_patricks
+    {%- elif d.month == 7 and d.day == 4 %}fourth_of_july
+    {%- elif d.month == 10 and d.day >= 24 %}halloween
+    {%- elif d.month == 11 and d.day == thanksgiving %}thanksgiving
+    {%- elif d.month == 12 and christmas_from | int(1) <= d.day <= 26 %}christmas
+    {%- endif %}
+
+  # What this run wants: a mood key, or '' for nothing. select: put it on
+  # the picker (which starts it) rather than play it straight away.
+  plan: >-
+    {%- set t = trigger.id %}
+    {%- set want = namespace(key='', select=false) %}
+    {%- if t == 'mood' %}{% set want.key = picked_key %}
+    {%- elif t == 'start' and any_on and picked_key not in ['', 'off'] %}{% set want.key = picked_key %}
+    {%- elif t == 'lamp_on' and restore_on_turn_on and picked_key not in ['', 'off'] %}{% set want.key = picked_key %}
+    {%- elif t == 'dark' and not any_on %}{% set want.key = dark_mood %}{% set want.select = true %}
+    {%- elif t == 'light' and off_when_light and any_on and picked_key == dark_mood %}
+      {%- set want.key = 'off' %}{% set want.select = true %}
+    {%- elif t == 'rule_1_on' and (any_on or not rules_need_lamp_on) %}
+      {%- set want.key = rule_1_mood %}{% set want.select = true %}
+    {%- elif t == 'rule_2_on' and (any_on or not rules_need_lamp_on) %}
+      {%- set want.key = rule_2_mood %}{% set want.select = true %}
+    {%- elif t == 'rule_1_off' and rule_1_after != 'keep' and picked_key == rule_1_mood
+            and rule_1_entities | map('states') | select('in', active_states) | list | count == 0 %}
+      {%- set want.key = rule_1_after %}{% set want.select = true %}
+    {%- elif t == 'rule_2_off' and rule_2_after != 'keep' and picked_key == rule_2_mood
+            and rule_2_entities | map('states') | select('in', active_states) | list | count == 0 %}
+      {%- set want.key = rule_2_after %}{% set want.select = true %}
+    {%- endif %}
+    {{ {'key': want.key, 'select': want.select} }}
+
+###############################################################################
+# TRIGGERS
+###############################################################################
+triggers:
+  - trigger: state
+    id: mood
+    entity_id: !input mood_picker
+    not_to:
+      - unavailable
+      - unknown
+
+  - trigger: homeassistant
+    id: start
+    event: start
+
+  - trigger: state
+    id: lamp_on
+    entity_id: !input lamps
+    from: "off"
+    to: "on"
+
+  - trigger: state
+    id: lamp_off
+    entity_id: !input lamps
+    to: "off"
+
+  - trigger: numeric_state
+    id: dark
+    entity_id: !input light_sensor
+    below: !input dark_below
+    for:
+      minutes: !input dark_minutes
+    enabled: !input use_dark
+
+  - trigger: numeric_state
+    id: light
+    entity_id: !input light_sensor
+    above: !input light_above
+    for:
+      minutes: !input dark_minutes
+    enabled: !input use_dark
+
+  - trigger: state
+    id: rule_1_on
+    entity_id: !input rule_1_entities
+    to: ["on", "playing", "home", "open"]
+    enabled: !input use_rules
+
+  - trigger: state
+    id: rule_1_off
+    entity_id: !input rule_1_entities
+    from: ["on", "playing", "home", "open"]
+    for:
+      seconds: !input rule_after_seconds
+    enabled: !input use_rules
+
+  - trigger: state
+    id: rule_2_on
+    entity_id: !input rule_2_entities
+    to: ["on", "playing", "home", "open"]
+    enabled: !input use_rules
+
+  - trigger: state
+    id: rule_2_off
+    entity_id: !input rule_2_entities
+    from: ["on", "playing", "home", "open"]
+    for:
+      seconds: !input rule_after_seconds
+    enabled: !input use_rules
+
+# A lamp turning on or off because this automation did it isn't news, and
+# must not restart the mood that is playing.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id not in ['lamp_on', 'lamp_off']
+         or this is none
+         or trigger.to_state.context.id != this.context.id }}
+
+###############################################################################
+# ACTIONS
+###############################################################################
+actions:
+  - variables:
+      # A mood that isn't on the picker plays straight away.
+      option_for_want: >-
+        {{ (option_keys | selectattr(1, 'eq', plan.key) | map(attribute=0) | first) | default('', true) }}
+
+  - if: "{{ debug_logging }}"
+    then:
+      - action: system_log.write
+        data:
+          level: info
+          message: >-
+            [Mood Lamp] trigger={{ trigger.id }} picked={{ picked_option }} ({{ picked_key }})
+            plan={{ plan }} option={{ option_for_want }} any_on={{ any_on }}
+            zones={{ zones_on }} holiday={{ holiday_today }}
+
+  - condition: template
+    value_template: "{{ plan.key != '' }}"
+
+  # Put the mood on the picker; that change starts this automation again.
+  - if: "{{ plan.select and option_for_want != '' and option_for_want != picked_option }}"
+    then:
+      - action: "{{ mood_picker.split('.')[0] }}.select_option"
+        target:
+          entity_id: "{{ mood_picker }}"
+        data:
+          option: "{{ option_for_want }}"
+      - stop: Moved the mood picker
+
+  - variables:
+      key: >-
+        {%- set k = plan.key %}
+        {%- if k == 'holiday' %}{% set k = holiday_today or 'cozy' %}{% endif %}
+        {%- if use_holidays and holiday_today and k in holiday_replaces %}{% set k = holiday_today %}{% endif %}
+        {%- if k == 'custom' and not use_custom %}{% set k = '' %}{% endif %}
+        {{ k }}
+      mood: >-
+        {%- if key == 'custom' %}
+          {{ {'colors': [custom_color_1, custom_color_2, custom_color_3], 'brightness': custom_brightness,
+              'style': custom_style, 'step': 3 if custom_style in ['flow', 'breathe'] else 1} }}
+        {%- else %}
+          {{ catalog.get(key, {}) }}
+        {%- endif %}
+      brightness: >-
+        {{ [1, [100, ((mood.brightness | default(50)) * brightness_scale / 100) | round(0) | int] | min] | max }}
+      white: >-
+        {{ mood.kelvin is defined and mood.style != 'sunrise'
+           and (mood.colors | default([]) | count == 0 or not zones_on) }}
+      style: "{{ 'static' if white else mood.style | default('static') }}"
+      step_seconds: >-
+        {%- set s = (mood.step | default(2)) * speed_factor %}
+        {{ [s, 1] | max if zones_on and style in ['flow', 'twinkle', 'party'] else [s, 0.2] | max }}
+
+  - condition: template
+    value_template: "{{ key != '' }}"
+
+  - choose:
+      # Off
+      - conditions: "{{ key == 'off' }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: "{{ lamps }}"
+            data:
+              transition: "{{ fade_seconds }}"
+
+      # The lamp's own scene (Zigbee2MQTT only)
+      - conditions: "{{ key == 'scene' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamps }}"
+          - repeat:
+              for_each: "{{ zone_devices }}"
+              sequence:
+                - action: mqtt.publish
+                  data:
+                    topic: "{{ z2m_base_topic }}/{{ device_attr(repeat.item, 'name') }}/set"
+                    payload: >-
+                      {{ {'scene': picked_option | regex_findall('[0-9]+') | last | int} | to_json }}
+
+      # White moods, and color moods without zones that stay still
+      - conditions: "{{ white }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamps }}"
+            data:
+              color_temp_kelvin: "{{ mood.kelvin }}"
+              brightness_pct: "{{ brightness }}"
+              transition: "{{ fade_seconds }}"
+
+      # Sunrise: deep red to warm white, then stays on
+      - conditions: "{{ style == 'sunrise' }}"
+        sequence:
+          - variables:
+              sunrise_steps: 40
+              sunrise_step_seconds: "{{ (sunrise_minutes * 60 / 40) | round(1) }}"
+          - repeat:
+              count: "{{ sunrise_steps }}"
+              sequence:
+                - variables:
+                    progress: "{{ repeat.index / sunrise_steps }}"
+                    rgb: >-
+                      {%- set c = mood.colors %}
+                      {%- set pos = progress * (c | count - 1) %}
+                      {%- set j = [pos | int, c | count - 2] | min %}
+                      {%- set f = pos - j %}
+                      {{ [(c[j][0] + (c[j + 1][0] - c[j][0]) * f) | round(0) | int,
+                          (c[j][1] + (c[j + 1][1] - c[j][1]) * f) | round(0) | int,
+                          (c[j][2] + (c[j + 1][2] - c[j][2]) * f) | round(0) | int] }}
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ lamps }}"
+                  data:
+                    rgb_color: "{{ rgb }}"
+                    brightness_pct: "{{ [1, (brightness * progress * progress) | round(0) | int] | max }}"
+                    transition: "{{ sunrise_step_seconds }}"
+                - delay:
+                    seconds: "{{ sunrise_step_seconds }}"
+                - condition: template
+                  value_template: "{{ lamps | select('is_state', 'on') | list | count > 0 }}"
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamps }}"
+            data:
+              color_temp_kelvin: "{{ mood.kelvin }}"
+              brightness_pct: "{{ brightness }}"
+              transition: 5
+
+      # Painted zones (Zigbee2MQTT)
+      - conditions: "{{ zones_on }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamps }}"
+            data:
+              brightness_pct: "{{ brightness }}"
+              transition: "{{ fade_seconds }}"
+          - repeat:
+              while:
+                - condition: template
+                  value_template: >-
+                    {{ repeat.index == 1 or (style != 'static'
+                       and lamps | select('is_state', 'on') | list | count > 0) }}
+              sequence:
+                - variables:
+                    offset: "{{ repeat.index - 1 }}"
+                    paint: >-
+                      {{ repeat.index == 1 or style in ['flow', 'twinkle', 'party'] }}
+                    payload: >-
+                      {%- set n = zone_count %}
+                      {%- set c = mood.colors %}
+                      {%- set k = c | count %}
+                      {%- set lit = [1, [n, (n * (mood.lit | default(1))) | round(0, 'ceil') | int] | min] | max %}
+                      {%- set cyclic = style == 'flow' %}
+                      {%- set width = [1, (lit / (k * 2)) | round(0) | int] | max %}
+                      {%- set block = 3 %}
+                      {%- set ns = namespace(zones=[], party=[]) %}
+                      {%- if style == 'party' %}
+                        {%- for b in range((n / block) | round(0, 'ceil') | int) %}{% set ns.party = ns.party + [c | random] %}{% endfor %}
+                      {%- endif %}
+                      {%- for i in range(n) %}
+                        {%- if i >= lit %}{% set rgb = [0, 0, 0] %}
+                        {%- elif style == 'party' %}{% set rgb = ns.party[i // block] %}
+                        {%- elif style == 'twinkle' %}{% set rgb = c | random %}
+                        {%- elif mood.layout | default('gradient') == 'stripes' %}{% set rgb = c[(i // width + offset) % k] %}
+                        {%- else %}
+                          {%- if cyclic %}{% set pos = ((i + offset) % lit) / lit * k %}
+                          {%- else %}{% set pos = i / ([lit - 1, 1] | max) * (k - 1) %}{% endif %}
+                          {%- set j = pos | int %}
+                          {%- set f = pos - j %}
+                          {%- set a = c[j % k] %}
+                          {%- set b = c[(j + 1) % k] %}
+                          {%- set rgb = [(a[0] + (b[0] - a[0]) * f) | round(0) | int,
+                                         (a[1] + (b[1] - a[1]) * f) | round(0) | int,
+                                         (a[2] + (b[2] - a[2]) * f) | round(0) | int] %}
+                        {%- endif %}
+                        {%- set ns.zones = ns.zones + [{'segment': i + 1, 'color': {'r': rgb[0], 'g': rgb[1], 'b': rgb[2]}}] %}
+                      {%- endfor %}
+                      {{ {'segment_colors': ns.zones} | to_json }}
+                - if: "{{ paint }}"
+                  then:
+                    - repeat:
+                        for_each: "{{ zone_devices }}"
+                        sequence:
+                          - action: mqtt.publish
+                            data:
+                              topic: "{{ z2m_base_topic }}/{{ device_attr(repeat.item, 'name') }}/set"
+                              payload: "{{ payload }}"
+                - choose:
+                    - conditions: "{{ style == 'breathe' }}"
+                      sequence:
+                        - action: light.turn_on
+                          target:
+                            entity_id: "{{ lamps }}"
+                          data:
+                            brightness_pct: "{{ [1, (brightness * 0.35) | round(0) | int] | max }}"
+                            transition: "{{ step_seconds }}"
+                        - delay:
+                            seconds: "{{ step_seconds }}"
+                        - action: light.turn_on
+                          target:
+                            entity_id: "{{ lamps }}"
+                          data:
+                            brightness_pct: "{{ brightness }}"
+                            transition: "{{ step_seconds }}"
+                        - delay:
+                            seconds: "{{ step_seconds }}"
+                    - conditions: "{{ style == 'flicker' }}"
+                      sequence:
+                        - action: light.turn_on
+                          target:
+                            entity_id: "{{ lamps }}"
+                          data:
+                            brightness_pct: "{{ [1, (brightness * range(55, 101) | random / 100) | round(0) | int] | max }}"
+                            transition: "{{ range(2, 6) | random / 10 }}"
+                        - delay:
+                            seconds: "{{ (step_seconds * range(6, 18) | random / 10) | round(2) }}"
+                    - conditions: "{{ style != 'static' }}"
+                      sequence:
+                        - delay:
+                            seconds: "{{ step_seconds }}"
+
+    # Whole lamp: one color at a time
+    default:
+        - repeat:
+            while:
+              - condition: template
+                value_template: >-
+                  {{ repeat.index == 1 or (style != 'static'
+                     and lamps | select('is_state', 'on') | list | count > 0) }}
+            sequence:
+              - variables:
+                  c: "{{ mood.colors }}"
+                  first: "{{ repeat.index == 1 }}"
+                  step_rgb: >-
+                    {%- if style in ['twinkle', 'party', 'flicker'] %}{{ c | random }}
+                    {%- else %}{{ c[(repeat.index - 1) % (c | count)] }}{% endif %}
+                  step_brightness: >-
+                    {%- if style == 'flicker' %}{{ [1, (brightness * range(55, 101) | random / 100) | round(0) | int] | max }}
+                    {%- else %}{{ brightness }}{% endif %}
+                  step_transition: >-
+                    {%- if first %}{{ fade_seconds }}
+                    {%- elif style == 'flicker' %}{{ range(2, 6) | random / 10 }}
+                    {%- elif style == 'party' %}0.1
+                    {%- elif style == 'twinkle' %}{{ (step_seconds * 0.5) | round(2) }}
+                    {%- else %}{{ (step_seconds * (mood.fade | default(1))) | round(2) }}{% endif %}
+                  step_wait: >-
+                    {%- if style == 'flicker' %}{{ (step_seconds * range(6, 18) | random / 10) | round(2) }}
+                    {%- elif first %}{{ [fade_seconds, step_seconds] | max }}
+                    {%- else %}{{ step_seconds }}{% endif %}
+              - action: light.turn_on
+                target:
+                  entity_id: "{{ lamps }}"
+                data:
+                  rgb_color: "{{ step_rgb }}"
+                  brightness_pct: "{{ step_brightness }}"
+                  transition: "{{ step_transition }}"
+              - if: "{{ style == 'breathe' }}"
+                then:
+                  - delay:
+                      seconds: "{{ step_seconds }}"
+                  - action: light.turn_on
+                    target:
+                      entity_id: "{{ lamps }}"
+                    data:
+                      brightness_pct: "{{ [1, (brightness * 0.35) | round(0) | int] | max }}"
+                      transition: "{{ step_seconds }}"
+              - if: "{{ style != 'static' }}"
+                then:
+                  - delay:
+                      seconds: "{{ step_wait }}"

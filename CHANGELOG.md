@@ -4,6 +4,24 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6
+
+### Mood Lamp (v2026.12.6)
+
+New blueprint for color lamps such as the Aqara Floor Lamp T1. [Docs](docs/Mood-Lamp.md)
+
+- **Moods from a dropdown.** Pick Cozy, Reading, Focus, Sleepy nightlight, Movie night, Candlelight, Sunset, Sunrise,
+  Ocean, Aurora, Romance, Rainbow, Party or Off from a dropdown helper, a dashboard, by voice or from another
+  automation. Moving moods keep playing until you pick another one or turn the lamps off.
+- **Holidays.** Christmas, New Year, Valentine's Day, St. Patrick's Day, Fourth of July, Halloween, Thanksgiving and
+  Hanukkah, plus a Holiday option that picks today's. Optionally, your everyday mood turns into the holiday's colors
+  on the day.
+- **Zones.** With Zigbee2MQTT, moods paint the lamp's 18 zones as gradients, stripes and moving patterns, and the
+  lamp's own scenes can be started. Paired through Matter, the lamp plays each mood as one color at a time.
+- **Automatic moods.** Turn on with a mood when it gets dark (by light sensor) and off when it gets light, and switch
+  moods while something is on, for example Movie night while the TV plays.
+- **Your own mood** with three colors, a brightness and a movement.
+
 ## 2026.11.29
 
 No changes to the blueprints. The repository now follows the same layout and release process as my other Home Assistant

@@ -12,8 +12,8 @@
 
 # Home Assistant Blueprints
 
-Ready-made automation blueprints for Home Assistant: room lighting, curtains, bathroom and HVAC fans, Zigbee2MQTT
-buttons and lawn watering. They are for Home Assistant users who want these automations without writing YAML. Each
+Ready-made automation blueprints for Home Assistant: room lighting, mood lamps, curtains, bathroom and HVAC fans,
+Zigbee2MQTT buttons and lawn watering. They are for Home Assistant users who want these automations without writing YAML. Each
 one imports with one click and updates later with **Re-import blueprint**.
 
 ## Blueprints
@@ -21,6 +21,10 @@ one imports with one click and updates later with **Re-import blueprint**.
 - **Adaptive Lights – Automatic Room Lighting.** Turns a room's lights on and off with presence sensors or a schedule, and can match brightness and color to the time of day. [Docs](docs/Adaptive-Lights.md)
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fadaptive_light_controller%2Fadaptive_light_controller.yaml)
+
+- **Mood Lamp – Scenes, Parties and Holidays.** Plays moods on color lamps, from a sleepy night light to a party or the holidays, picked from a dropdown, by darkness, the TV or the date. Made for the Aqara Floor Lamp T1, including its 18 zones through Zigbee2MQTT. [Docs](docs/Mood-Lamp.md)
+
+  [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fmood_lamp%2Fmood_lamp.yaml)
 
 - **Curtains – Morning Open and Evening Close.** Opens curtains in the morning and closes them in the evening, using a light sensor, the sun, or both. [Docs](docs/Curtains.md)
 
@@ -68,6 +72,7 @@ The other pages here cover everything else:
 |---|---|
 | [Installation](docs/Installation.md) | Needs, importing, updating, pinning to a release, moving an old copy over, removing |
 | [Adaptive Lights](docs/Adaptive-Lights.md) | Automatic room lighting: presence, schedules, time slots, bed sensor, brightness and color |
+| [Mood Lamp](docs/Mood-Lamp.md) | Moods, parties and holidays on color lamps, zones through Zigbee2MQTT, darkness and TV rules |
 | [Curtains](docs/Curtains.md) | Morning open and evening close by light, sun and bed sensor |
 | [Indoor Air](docs/Indoor-Air.md) | HVAC fan boost on CO₂, humidity, VOCs or PM2.5 |
 | [Bathroom Fan](docs/Bathroom-Fan.md) | Shower detection and humidity control for a bathroom fan |

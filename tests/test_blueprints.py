@@ -57,7 +57,7 @@ class BlueprintTests(unittest.TestCase):
     """One set of checks, run for each blueprint file."""
 
     def test_found_blueprints(self):
-        self.assertEqual(len(BLUEPRINTS), 6, "update this count when a blueprint is added or removed")
+        self.assertEqual(len(BLUEPRINTS), 7, "update this count when a blueprint is added or removed")
 
     def test_each_blueprint(self):
         for path in BLUEPRINTS:
