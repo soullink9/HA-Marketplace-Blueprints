@@ -2,7 +2,7 @@
 
 **Needs:** Home Assistant 2026.11 or newer. Home Assistant must be able to reach `github.com` when you import or
 re-import a blueprint. Lawn Watering also needs the Yardian Local integration, Zigbee2MQTT Button needs
-Zigbee2MQTT through MQTT, and Mood Lamp needs Zigbee2MQTT only to paint a lamp's zones.
+Zigbee2MQTT through MQTT, and Mood Lamp needs Zigbee2MQTT only for a lamp's zones and effects.
 
 Every blueprint sets this as its `min_version`, so older versions refuse to import it with a clear message. The
 blueprints are built only for the current Home Assistant release, so this minimum goes up when a release uses a newer

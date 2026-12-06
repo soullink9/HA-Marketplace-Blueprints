@@ -56,23 +56,23 @@ That's a working setup. The defaults turn the lamps on with Cozy whenever the su
 | Focus | Cool daylight, 5500 K, full brightness |
 | Sleepy nightlight | Very dim amber. With zones, only the bottom quarter glows |
 | Movie night | Dim indigo and violet. With zones, only the lower part glows |
-| Candlelight | Warm, flickering like a flame |
-| Sunset | Orange, pink and purple, slowly flowing |
+| Candlelight | Warm amber, gently flickering like a flame |
+| Sunset | Orange, pink and purple, drifting very slowly |
 | Sunrise | Fades from deep red to warm white over **Sunrise takes** (20 minutes), then stays on |
-| Ocean | Blues and teals, slowly flowing |
-| Aurora | Greens and purples, flowing |
-| Romance | Deep reds and pinks, breathing |
+| Ocean | Blues and teals, slowly drifting. With zones, a slow wave |
+| Aurora | Greens and purples, slowly drifting. With zones, a slow wave |
+| Romance | Deep reds and pinks, slowly breathing |
 | Rainbow | The whole rainbow, flowing |
-| Party | Fast random colors (with zones, in blocks up the lamp) |
+| Party | Lively colors, still blended rather than flashing. With zones, comets racing up the lamp |
 | Holiday | Today's holiday from the Holidays table below, or Cozy on other days. All of December up to the 26th is Christmas |
-| Christmas | Red, green and warm white, moving stripes |
-| New Year | Gold, silver and white, twinkling |
+| Christmas | Red, green and warm white. With zones, a slow chase |
+| New Year | Gold, silver and white. With zones, twinkling |
 | Valentine's Day | Reds and pinks, breathing |
 | St. Patrick's Day | Greens and gold, flowing |
-| Fourth of July | Red, white and blue, moving stripes |
-| Halloween | Orange, purple and slime green, twinkling |
+| Fourth of July | Red, white and blue. With zones, a slow chase |
+| Halloween | Pumpkin orange and purple with a touch of slime green, fading slowly into each other |
 | Thanksgiving | Autumn ambers and reds, still |
-| Hanukkah | Blue and white, flowing |
+| Hanukkah | Blue and white, slowly drifting |
 | My mood, My mood 2, My mood 3 | Your own moods (turn on **Add my own moods**; you can rename them) |
 | Aqara scene 12 | The lamp's own built-in scene 0 to 47 (zones only) |
 | Off | Turns the lamps off |
@@ -80,32 +80,45 @@ That's a working setup. The defaults turn the lamps on with Cozy whenever the su
 Other names work too: Nightlight, Sleep, Movie, TV, Candle, Fireplace, Wake up, Northern lights, Date night, Disco,
 Xmas, NYE, 4th of July, Spooky, Autumn and Chanukah.
 
-Moving moods change every second or so. Use **Speed of moving moods** under **Tuning** to slow them down or speed
-them up, and **Brightness** to make every mood dimmer or brighter in that room.
+Moving moods never jump: on the whole lamp each color blends into the next over several seconds (12 seconds for
+Halloween, 20 for Sunset), and with zones the lamp runs its own smooth effect. Use **Speed of moving moods** under
+**Tuning** to slow them down or speed them up, and **Brightness** to make every mood dimmer or brighter in that room.
 
 ## Zones (Zigbee2MQTT)
 
-The Floor Lamp T1 has 18 zones, zone 1 at the bottom. How much of that Home Assistant can use depends on how the lamp
-is paired:
+The Floor Lamp T1 has 18 zones, zone 1 at the bottom, and plays effects by itself. How much of that Home Assistant can
+use depends on how the lamp is paired:
 
 - **Matter over Thread:** Home Assistant sees one color light (plus a Music sync switch). Every mood works, as one
-  color at a time for the whole lamp.
-- **Zigbee2MQTT:** turn on **Paint the lamp's zones** and pick the same lamps as devices. Moods then show as
-  gradients, stripes and moving patterns along the lamp, and the lamp's own scenes can be started by number.
+  color for the whole lamp that blends slowly into the next.
+- **Zigbee2MQTT with zone support:** moods show as gradients along the lamp (Cozy, Thanksgiving), light only the
+  lower zones (Sleepy nightlight, Movie night), or start one of the lamp's own effects with the mood's colors (a wave
+  for Ocean, a slow chase for Christmas, comets for Party). The lamp animates by itself, so it stays smooth and
+  Home Assistant sends one command per mood instead of a stream of them.
 
-The blueprint sends the zone colors to Zigbee2MQTT on `<base topic>/<device name>/set`, so the device name in Home
-Assistant must still match the friendly name in Zigbee2MQTT (it does unless you renamed one of them by hand). White
-moods (Reading, Focus) always use the lamp's white light, which is better than mixing white from colors.
+**Use the lamp's zones** is on by default and finds the lamps by itself: a lamp is used with zones when its
+Zigbee2MQTT device in Home Assistant has a **Custom effect** entity. Otherwise it plays whole-lamp colors and no zone
+commands are sent. White moods (Reading, Focus) always use the lamp's white light.
 
-Zones need a Zigbee2MQTT release that knows the lamp's zones. Support for them (`segment_colors` and `scene` on the
-LB-L18D) was added to Zigbee2MQTT's device library on 2026-12-06, after zigbee-herdsman-converters 26.140.0, so it
-arrives with the next Zigbee2MQTT release. You can tell your version has it when the lamp's **Exposes** tab in
-Zigbee2MQTT lists zone or scene settings, not only light, effect and power-on behavior.
+### Zone support in Zigbee2MQTT
 
-Each time a mood starts, the blueprint checks that Zigbee2MQTT took the zone colors. If it didn't within 5 seconds, the
-mood plays as whole-lamp colors instead, and one warning goes to the Home Assistant log. Until you update Zigbee2MQTT,
-you can turn off **Paint the lamp's zones** to skip that check (and the one error it leaves in the Zigbee2MQTT log).
-Moving zone moods repaint the lamp at most every 2 seconds.
+Zigbee2MQTT releases up to now (zigbee-herdsman-converters 26.140.0) know the lamp only as a plain color light: its
+**Exposes** tab lists light, effect and power-on behavior. Zones, effects and scenes were added upstream on
+2026-12-06 and arrive with the next Zigbee2MQTT release. Until then, add them with the converter file from this repo:
+
+1. Download [`zigbee2mqtt/aqara_floor_lamp_t1.js`](../zigbee2mqtt/aqara_floor_lamp_t1.js).
+2. Put it in a folder named `external_converters` next to Zigbee2MQTT's `configuration.yaml` (with the Home Assistant
+   add-on that is usually `/config/zigbee2mqtt/`). Create the folder if it isn't there.
+3. Restart Zigbee2MQTT. The lamp's description changes to "Floor lamp T1 (zones, effects and scenes)", and its
+   **Exposes** tab now lists Scene, Custom scene, Custom effect, Segment colors and Music sync.
+4. Restart the Mood Lamp automation (or pick another mood) to start using the zones.
+
+It needs Zigbee2MQTT 2.0 or newer. After a Zigbee2MQTT release brings the same support, delete the file and restart
+Zigbee2MQTT. The device keeps the same entities, so nothing else changes.
+
+The blueprint sends to `<base topic>/<device name>/set`, so the device name in Home Assistant must still match the
+friendly name in Zigbee2MQTT (it does unless you renamed one of them by hand). If **Lamps** is a light group, pick the
+lamps' devices under **More lamps in Zigbee2MQTT**.
 
 ## Bed sensor
 
@@ -144,10 +157,11 @@ Hanukkah moves every year, so pick it by hand.
 
 ## Notes
 
-- If the zones don't change on a Zigbee2MQTT version that supports them, check the automation's trace and the
-  Zigbee2MQTT log.
-- Moving moods send a command every second or so (Candlelight a few times a second) for as long as they play. That
-  is fine for a lamp or two; for many lamps in one automation, choose a slower speed.
+- If the zones don't change, check that the lamp has a **Custom effect** entity, then the automation's trace and the
+  Zigbee2MQTT log. The effect names come from what the effects look like (Aqara publishes none), so tell us if one
+  looks different from its description.
+- On the whole lamp, moving moods send a command every few seconds (Candlelight about once a second) for as long as
+  they play. With zones, each mood is one command.
 - After a restart, a lamp that was on picks up its mood again.
 - The schedule is re-checked every 5 minutes (under **Advanced**), which also places the random start times.
 - Turning a lamp off stops the mood. Changing its color by hand while a moving mood plays only lasts until the next

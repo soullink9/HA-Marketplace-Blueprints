@@ -1,15 +1,15 @@
-# HA-Marketplace-Blueprints v2026.12.6.5 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.6.6 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.5
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.6
   description: >
-    **Version 2026.12.6.5** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.6.6** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns color lamps on and off like Adaptive Lights, with presence
     sensors or up to four time slots, and plays a mood in each: from a
     sleepy night light to a party or the holidays. Made for the Aqara
-    Floor Lamp T1, and works with any color light. With Zigbee2MQTT it can
-    also paint the lamp's 18 zones.
+    Floor Lamp T1, and works with any color light. With Zigbee2MQTT it also
+    uses the lamp's 18 zones and its own smooth effects.
   domain: automation
   author: soullink9
   source_url: https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/mood_lamp/mood_lamp.yaml
@@ -130,11 +130,11 @@ blueprint:
             boolean: {}
 
         use_zones:
-          name: Paint the lamp's zones
+          name: Use the lamp's zones
           description: >-
-            Turn on if the lamp is paired with Zigbee2MQTT. Moods then show
-            as gradients and moving patterns along the lamp.
-          default: false
+            With Zigbee2MQTT, moods show as gradients and the lamp's own smooth
+            effects. Lamps without zone support play whole-lamp colors.
+          default: true
           selector:
             boolean: {}
 
@@ -1197,9 +1197,10 @@ blueprint:
         value: true
       input:
         zone_devices:
-          name: Lamps in Zigbee2MQTT
+          name: More lamps in Zigbee2MQTT
           description: >-
-            The same lamps, picked as devices.
+            Only needed when Lamps is a light group. Lamps picked above are
+            found by themselves.
           default: []
           selector:
             device:
@@ -1657,7 +1658,7 @@ blueprint:
 
         fade_seconds:
           name: Fade into a new mood over
-          default: 2
+          default: 3
           selector:
             number:
               min: 0
@@ -2019,7 +2020,7 @@ variables:
     cozy:
       names: [Cozy, Cosy, Relax, Evening, Warm]
       kelvin: 2200
-      colors: [[255, 140, 40], [255, 105, 45], [255, 175, 95]]
+      colors: [[255, 140, 40], [255, 110, 50], [255, 175, 95]]
       brightness: 40
       style: static
     reading:
@@ -2048,16 +2049,19 @@ variables:
       lit: 0.4
     candle:
       names: [Candlelight, Candle, Fireplace, Fire]
-      colors: [[255, 120, 20], [255, 85, 10], [255, 150, 45]]
+      colors: [[255, 120, 20], [255, 95, 15], [255, 145, 40]]
       brightness: 35
       style: flicker
-      step: 0.4
+      effect: twinkle
+      speed: 25
     sunset:
       names: [Sunset, Dusk]
-      colors: [[255, 80, 0], [255, 40, 60], [200, 30, 120], [80, 20, 160]]
+      colors: [[255, 90, 0], [255, 45, 50], [210, 30, 110], [110, 25, 170]]
       brightness: 50
       style: flow
-      step: 6
+      drift: 20
+      effect: color_fade
+      speed: 8
     sunrise:
       names: [Sunrise, Wake up, Wake-up, Morning]
       colors: [[255, 15, 0], [255, 60, 0], [255, 120, 30], [255, 175, 100]]
@@ -2066,74 +2070,92 @@ variables:
       style: sunrise
     ocean:
       names: [Ocean, Sea, Underwater]
-      colors: [[0, 60, 255], [0, 170, 200], [0, 220, 170], [0, 110, 255]]
+      colors: [[0, 70, 255], [0, 160, 210], [0, 210, 170], [0, 110, 240]]
       brightness: 45
       style: flow
-      step: 3
+      drift: 12
+      effect: wave
+      speed: 15
     aurora:
       names: [Aurora, Northern lights]
-      colors: [[0, 255, 120], [0, 200, 180], [120, 0, 255], [40, 255, 60]]
+      colors: [[0, 255, 120], [0, 190, 190], [110, 0, 255], [40, 230, 90]]
       brightness: 45
       style: flow
-      step: 4
+      drift: 15
+      effect: wave
+      speed: 12
     romance:
       names: [Romance, Romantic, Date night]
-      colors: [[255, 0, 60], [255, 40, 120], [200, 0, 30]]
+      colors: [[255, 0, 60], [255, 40, 120], [210, 0, 40]]
       brightness: 30
       style: breathe
-      step: 5
+      step: 7
+      effect: breathing
+      speed: 15
     rainbow:
       names: [Rainbow, Pride]
       colors: [[255, 0, 0], [255, 140, 0], [255, 240, 0], [0, 220, 0], [0, 90, 255], [150, 0, 255]]
       brightness: 70
       style: flow
-      step: 1.5
+      drift: 8
+      effect: running_wave
+      speed: 25
     party:
       names: [Party, Party night, Party time, Disco]
       colors: [[255, 0, 0], [255, 0, 180], [140, 0, 255], [0, 60, 255], [0, 230, 255], [0, 255, 80], [255, 230, 0], [255, 100, 0]]
       brightness: 100
       style: party
-      step: 0.8
+      step: 3
+      effect: comet
+      speed: 70
     christmas:
       names: [Christmas, Xmas]
-      colors: [[255, 0, 0], [0, 200, 30], [255, 180, 100]]
+      colors: [[255, 0, 0], [0, 190, 40], [255, 170, 90]]
       brightness: 70
       style: flow
-      layout: stripes
-      step: 2
-      fade: 0.3
+      drift: 10
+      effect: marquee
+      speed: 12
     new_year:
       names: [New Year, New Year's Eve, New Years, NYE]
       colors: [[255, 170, 0], [200, 200, 255], [255, 220, 150], [255, 255, 255]]
       brightness: 80
-      style: twinkle
-      step: 1
+      style: flow
+      drift: 6
+      effect: twinkle
+      speed: 55
     valentines:
       names: [Valentine's Day, Valentines, Valentine]
       colors: [[255, 0, 40], [255, 60, 140], [255, 0, 100]]
       brightness: 50
       style: breathe
-      step: 4
+      step: 6
+      effect: breathing
+      speed: 20
     st_patricks:
       names: [St. Patrick's Day, St Patricks, Saint Patrick's Day, St Paddy's]
-      colors: [[0, 255, 0], [0, 160, 40], [255, 200, 0], [120, 255, 60]]
+      colors: [[0, 230, 0], [0, 150, 50], [255, 190, 0], [110, 240, 60]]
       brightness: 60
       style: flow
-      step: 3
+      drift: 12
+      effect: wave
+      speed: 15
     fourth_of_july:
       names: [Fourth of July, 4th of July, July 4th, Independence Day]
       colors: [[255, 0, 0], [255, 255, 255], [0, 40, 255]]
       brightness: 80
       style: flow
-      layout: stripes
-      step: 2
-      fade: 0.3
+      drift: 8
+      effect: marquee
+      speed: 15
     halloween:
       names: [Halloween, Spooky]
-      colors: [[255, 80, 0], [130, 0, 255], [80, 255, 0], [255, 50, 0]]
+      colors: [[255, 95, 0], [120, 0, 255], [255, 50, 0], [80, 0, 200], [110, 210, 0]]
       brightness: 50
-      style: twinkle
-      step: 1.5
+      style: flow
+      drift: 12
+      effect: segment_fade
+      speed: 12
     thanksgiving:
       names: [Thanksgiving, Autumn, Fall, Harvest]
       colors: [[255, 120, 0], [200, 50, 0], [255, 170, 30], [160, 30, 10]]
@@ -2144,7 +2166,9 @@ variables:
       colors: [[0, 60, 255], [210, 225, 255], [0, 120, 255]]
       brightness: 60
       style: flow
-      step: 3
+      drift: 12
+      effect: wave
+      speed: 12
     holiday:
       names: [Holiday, Holidays, Celebrate]
     custom:
@@ -2157,7 +2181,22 @@ variables:
       names: ["Off", Lamp off, Lamps off, None]
 
 
-  zone_devices: "{{ zone_devices_input if use_zones else [] }}"
+  # Zones are used on lamps that Zigbee2MQTT knows zones and effects for: its
+  # device then has a "Custom effect" entity. Other lamps (Matter, an older
+  # Zigbee2MQTT) play every mood as whole-lamp colors, without failed commands.
+  zone_devices: >-
+    {%- set ns = namespace(d=[]) %}
+    {%- if use_zones %}
+      {%- for d in (zone_devices_input + lamps | map('device_id') | reject('none') | list) | unique %}
+        {%- if device_entities(d) | select('search', '_custom_effect$') | list | count > 0 %}
+          {%- set ns.d = ns.d + [d] %}
+        {%- endif %}
+      {%- endfor %}
+    {%- endif %}
+    {{ ns.d }}
+  zone_topics: >-
+    {{ zone_devices | map('device_attr', 'name') | map('regex_replace', '^', z2m_base_topic ~ '/')
+       | map('regex_replace', '$', '/set') | list }}
   zone_count: "{{ zone_count_input | int(18) }}"
   zones_on: "{{ zone_devices | count > 0 }}"
   speed_factor: "{{ {'slow': 2, 'fast': 0.5}.get(animation_speed, 1) }}"
@@ -2479,12 +2518,22 @@ actions:
         {{ mood.kelvin is defined and mood.style != 'sunrise'
            and (mood.colors | default([]) | count == 0 or not zones_on) }}
       style: "{{ 'static' if white else mood.style | default('static') }}"
-      # Zones are repainted at most every 2 seconds, to go easy on the
-      # Zigbee network.
+      # Seconds per step of a moving mood on the whole lamp: colors blend
+      # into each other over the whole step, so the lamp never jumps.
       step_seconds: >-
-        {%- set s = (mood.step | default(2)) * speed_factor %}
-        {{ [s, 2] | max if zones_on and style in ['flow', 'twinkle', 'party'] else [s, 0.2] | max }}
-      zones_failed: false
+        {%- set s = (mood.drift | default(mood.step | default(10))) * speed_factor %}
+        {{ [s, 0.5] | max }}
+      # Colors as #rrggbb for the lamp's own effects (8 at most, 7 for a still
+      # gradient, so they fit in one Zigbee message).
+      hex_colors: >-
+        {%- set ns = namespace(h=[]) %}
+        {%- for c in mood.colors | default([]) %}
+          {%- set ns.h = ns.h + ['#%02x%02x%02x' | format(c[0] | int, c[1] | int, c[2] | int)] %}
+        {%- endfor %}
+        {{ ns.h[:8] }}
+      effect_speed: >-
+        {%- set base = mood.speed | default((60 / (mood.step | default(3) | float(3))) | round(0)) %}
+        {{ [1, [100, (base / speed_factor) | round(0) | int] | min] | max }}
 
   # A lamp turned off by hand: stopping is all there is to do.
   - condition: template
@@ -2507,11 +2556,11 @@ actions:
             target:
               entity_id: "{{ lamps }}"
           - repeat:
-              for_each: "{{ zone_devices }}"
+              for_each: "{{ zone_topics }}"
               sequence:
                 - action: mqtt.publish
                   data:
-                    topic: "{{ z2m_base_topic }}/{{ device_attr(repeat.item, 'name') }}/set"
+                    topic: "{{ repeat.item }}"
                     payload: >-
                       {{ {'scene': picked_option | regex_findall('[0-9]+') | last | int} | to_json }}
 
@@ -2564,7 +2613,8 @@ actions:
               brightness_pct: "{{ brightness }}"
               transition: 5
 
-      # Painted zones (Zigbee2MQTT)
+      # Zones (Zigbee2MQTT): one command, and the lamp plays the mood by itself:
+      # a still gradient, its own smooth effect, or only the lower zones lit.
       - conditions: "{{ zones_on }}"
         sequence:
           - action: light.turn_on
@@ -2573,187 +2623,62 @@ actions:
             data:
               brightness_pct: "{{ brightness }}"
               transition: "{{ fade_seconds }}"
-          - repeat:
-              while:
-                - condition: template
-                  value_template: >-
-                    {{ not zones_failed and (repeat.index == 1 or (style != 'static'
-                       and lamps | select('is_state', 'on') | list | count > 0)) }}
-              sequence:
-                - variables:
-                    offset: "{{ repeat.index - 1 }}"
-                    paint: >-
-                      {{ repeat.index == 1 or style in ['flow', 'twinkle', 'party'] }}
-                    payload: >-
-                      {%- set n = zone_count %}
-                      {%- set c = mood.colors %}
-                      {%- set k = c | count %}
-                      {%- set lit = [1, [n, (n * (mood.lit | default(1))) | round(0, 'ceil') | int] | min] | max %}
-                      {%- set cyclic = style == 'flow' %}
-                      {%- set width = [1, (lit / (k * 2)) | round(0) | int] | max %}
-                      {%- set block = 3 %}
-                      {%- set ns = namespace(zones=[], party=[]) %}
-                      {%- if style == 'party' %}
-                        {%- for b in range((n / block) | round(0, 'ceil') | int) %}{% set ns.party = ns.party + [c | random] %}{% endfor %}
-                      {%- endif %}
-                      {%- for i in range(n) %}
-                        {%- if i >= lit %}{% set rgb = [0, 0, 0] %}
-                        {%- elif style == 'party' %}{% set rgb = ns.party[i // block] %}
-                        {%- elif style == 'twinkle' %}{% set rgb = c | random %}
-                        {%- elif mood.layout | default('gradient') == 'stripes' %}{% set rgb = c[(i // width + offset) % k] %}
-                        {%- else %}
-                          {%- if cyclic %}{% set pos = ((i + offset) % lit) / lit * k %}
-                          {%- else %}{% set pos = i / ([lit - 1, 1] | max) * (k - 1) %}{% endif %}
-                          {%- set j = pos | int %}
-                          {%- set f = pos - j %}
-                          {%- set a = c[j % k] %}
-                          {%- set b = c[(j + 1) % k] %}
-                          {%- set rgb = [(a[0] + (b[0] - a[0]) * f) | round(0) | int,
-                                         (a[1] + (b[1] - a[1]) * f) | round(0) | int,
-                                         (a[2] + (b[2] - a[2]) * f) | round(0) | int] %}
-                        {%- endif %}
-                        {%- set ns.zones = ns.zones + [{'segment': i + 1, 'color': {'r': rgb[0], 'g': rgb[1], 'b': rgb[2]}}] %}
-                      {%- endfor %}
-                      {{ {'segment_colors': ns.zones} | to_json }}
-                # The first paint also checks that Zigbee2MQTT knows zones for
-                # this lamp: it echoes segment_colors in the lamp's state. If it
-                # doesn't within 5 seconds, this mood plays as whole-lamp colors
-                # instead of repeating a command Zigbee2MQTT can't handle.
-                - if: "{{ repeat.index == 1 }}"
-                  then:
-                    # Trigger topics can't call device_attr, so name the topic first.
-                    - variables:
-                        zone_state_topic: "{{ z2m_base_topic }}/{{ device_attr(zone_devices[0], 'name') }}"
-                    - parallel:
-                        - sequence:
-                            - wait_for_trigger:
-                                - trigger: mqtt
-                                  topic: "{{ zone_state_topic }}"
-                                  value_template: >-
-                                    {{ 'yes' if value_json is mapping and 'segment_colors' in value_json else 'no' }}
-                                  payload: "yes"
-                              timeout:
-                                seconds: 5
-                            - if: "{{ wait.trigger is none }}"
-                              then:
-                                - variables:
-                                    zones_failed: true
-                                - action: system_log.write
-                                  data:
-                                    level: warning
-                                    message: >-
-                                      [Mood Lamp] Zigbee2MQTT didn't accept zone colors for
-                                      {{ device_attr(zone_devices[0], 'name') }}, so moods play as whole-lamp colors.
-                                      Update Zigbee2MQTT, or turn off "Paint the lamp's zones".
-                        - sequence:
-                            - delay:
-                                milliseconds: 200
-                            - repeat:
-                                for_each: "{{ zone_devices }}"
-                                sequence:
-                                  - action: mqtt.publish
-                                    data:
-                                      topic: "{{ z2m_base_topic }}/{{ device_attr(repeat.item, 'name') }}/set"
-                                      payload: "{{ payload }}"
-                  else:
-                    - if: "{{ paint }}"
-                      then:
-                        - repeat:
-                            for_each: "{{ zone_devices }}"
-                            sequence:
-                              - action: mqtt.publish
-                                data:
-                                  topic: "{{ z2m_base_topic }}/{{ device_attr(repeat.item, 'name') }}/set"
-                                  payload: "{{ payload }}"
-                - condition: template
-                  value_template: "{{ not zones_failed }}"
-                - choose:
-                    - conditions: "{{ style == 'breathe' }}"
-                      sequence:
-                        - action: light.turn_on
-                          target:
-                            entity_id: "{{ lamps }}"
-                          data:
-                            brightness_pct: "{{ [1, (brightness * 0.35) | round(0) | int] | max }}"
-                            transition: "{{ step_seconds }}"
-                        - delay:
-                            seconds: "{{ step_seconds }}"
-                        - action: light.turn_on
-                          target:
-                            entity_id: "{{ lamps }}"
-                          data:
-                            brightness_pct: "{{ brightness }}"
-                            transition: "{{ step_seconds }}"
-                        - delay:
-                            seconds: "{{ step_seconds }}"
-                    - conditions: "{{ style == 'flicker' }}"
-                      sequence:
-                        - action: light.turn_on
-                          target:
-                            entity_id: "{{ lamps }}"
-                          data:
-                            brightness_pct: "{{ [1, (brightness * range(55, 101) | random / 100) | round(0) | int] | max }}"
-                            transition: "{{ range(2, 6) | random / 10 }}"
-                        - delay:
-                            seconds: "{{ (step_seconds * range(6, 18) | random / 10) | round(2) }}"
-                    - conditions: "{{ style != 'static' }}"
-                      sequence:
-                        - delay:
-                            seconds: "{{ step_seconds }}"
+          - variables:
+              payload: >-
+                {%- set c = mood.colors %}
+                {%- if mood.lit is defined %}
+                  {%- set n = zone_count %}
+                  {%- set k = c | count %}
+                  {%- set lit = [1, [n, (n * mood.lit) | round(0, 'ceil') | int] | min] | max %}
+                  {%- set ns = namespace(zones=[]) %}
+                  {%- for i in range(n) %}
+                    {%- if i >= lit %}{% set rgb = [0, 0, 0] %}
+                    {%- else %}
+                      {%- set pos = i / ([lit - 1, 1] | max) * (k - 1) %}
+                      {%- set j = [pos | int, k - 1] | min %}
+                      {%- set f = pos - j %}
+                      {%- set a = c[j] %}
+                      {%- set b = c[[j + 1, k - 1] | min] %}
+                      {%- set rgb = [(a[0] + (b[0] - a[0]) * f) | round(0) | int,
+                                     (a[1] + (b[1] - a[1]) * f) | round(0) | int,
+                                     (a[2] + (b[2] - a[2]) * f) | round(0) | int] %}
+                    {%- endif %}
+                    {%- set ns.zones = ns.zones + [{'segment': i + 1, 'color': {'r': rgb[0], 'g': rgb[1], 'b': rgb[2]}}] %}
+                  {%- endfor %}
+                  {{ {'segment_colors': ns.zones} | to_json }}
+                {%- elif style == 'static' %}
+                  {{ {'custom_scene': {'mode': 'gradient', 'colors': hex_colors[:7]}} | to_json }}
+                {%- else %}
+                  {%- set effect = mood.effect | default({'flow': 'wave', 'breathe': 'breathing', 'twinkle': 'twinkle',
+                                   'flicker': 'twinkle', 'party': 'comet'}.get(style, 'wave')) %}
+                  {{ {'custom_effect': {'effect': effect, 'speed': effect_speed, 'colors': hex_colors}} | to_json }}
+                {%- endif %}
+          # A re-check (restart, light level, slot time) that lands on the
+          # effect the lamps already play leaves it running undisturbed.
+          - variables:
+              already_playing: >-
+                {%- set p = payload if payload is mapping else payload | from_json %}
+                {%- set k = p.keys() | list | first %}
+                {%- if trigger.id in ['start', 'ambient'] and k in ['custom_effect', 'custom_scene'] %}
+                  {%- set ns = namespace(same=0) %}
+                  {%- for d in zone_devices %}
+                    {%- set e = device_entities(d) | select('search', '_' ~ k ~ '$') | first | default('') %}
+                    {%- if e != '' and states(e) == p[k] | to_json %}{% set ns.same = ns.same + 1 %}{% endif %}
+                  {%- endfor %}
+                  {{ ns.same == zone_devices | count }}
+                {%- else %}false{% endif %}
+          - if: "{{ not already_playing }}"
+            then:
+              - repeat:
+                  for_each: "{{ zone_topics }}"
+                  sequence:
+                    - action: mqtt.publish
+                      data:
+                        topic: "{{ repeat.item }}"
+                        payload: "{{ payload }}"
 
-    # Whole lamp: one color at a time
+    # Whole lamp: one color at a time, blending slowly from one to the next.
     default:
-        - repeat:
-            while:
-              - condition: template
-                value_template: >-
-                  {{ repeat.index == 1 or (style != 'static'
-                     and lamps | select('is_state', 'on') | list | count > 0) }}
-            sequence:
-              - variables:
-                  c: "{{ mood.colors }}"
-                  first: "{{ repeat.index == 1 }}"
-                  step_rgb: >-
-                    {%- if style in ['twinkle', 'party', 'flicker'] %}{{ c | random }}
-                    {%- else %}{{ c[(repeat.index - 1) % (c | count)] }}{% endif %}
-                  step_brightness: >-
-                    {%- if style == 'flicker' %}{{ [1, (brightness * range(55, 101) | random / 100) | round(0) | int] | max }}
-                    {%- else %}{{ brightness }}{% endif %}
-                  step_transition: >-
-                    {%- if first %}{{ fade_seconds }}
-                    {%- elif style == 'flicker' %}{{ range(2, 6) | random / 10 }}
-                    {%- elif style == 'party' %}0.1
-                    {%- elif style == 'twinkle' %}{{ (step_seconds * 0.5) | round(2) }}
-                    {%- else %}{{ (step_seconds * (mood.fade | default(1))) | round(2) }}{% endif %}
-                  step_wait: >-
-                    {%- if style == 'flicker' %}{{ (step_seconds * range(6, 18) | random / 10) | round(2) }}
-                    {%- elif first %}{{ [fade_seconds, step_seconds] | max }}
-                    {%- else %}{{ step_seconds }}{% endif %}
-              - action: light.turn_on
-                target:
-                  entity_id: "{{ lamps }}"
-                data:
-                  rgb_color: "{{ step_rgb }}"
-                  brightness_pct: "{{ step_brightness }}"
-                  transition: "{{ step_transition }}"
-              - if: "{{ style == 'breathe' }}"
-                then:
-                  - delay:
-                      seconds: "{{ step_seconds }}"
-                  - action: light.turn_on
-                    target:
-                      entity_id: "{{ lamps }}"
-                    data:
-                      brightness_pct: "{{ [1, (brightness * 0.35) | round(0) | int] | max }}"
-                      transition: "{{ step_seconds }}"
-              - if: "{{ style != 'static' }}"
-                then:
-                  - delay:
-                      seconds: "{{ step_wait }}"
-
-  # Zones didn't work: play the mood as whole-lamp colors.
-  - if: "{{ zones_failed }}"
-    then:
       - repeat:
           while:
             - condition: template
@@ -2765,20 +2690,20 @@ actions:
                 c: "{{ mood.colors }}"
                 first: "{{ repeat.index == 1 }}"
                 step_rgb: >-
-                  {%- if style in ['twinkle', 'party', 'flicker'] %}{{ c | random }}
+                  {%- if style == 'party' %}{{ c | reject('eq', step_rgb | default([])) | list | random }}
+                  {%- elif style == 'flicker' %}{{ c | random }}
                   {%- else %}{{ c[(repeat.index - 1) % (c | count)] }}{% endif %}
                 step_brightness: >-
-                  {%- if style == 'flicker' %}{{ [1, (brightness * range(55, 101) | random / 100) | round(0) | int] | max }}
+                  {%- if style == 'flicker' %}{{ [1, (brightness * range(70, 101) | random / 100) | round(0) | int] | max }}
                   {%- else %}{{ brightness }}{% endif %}
                 step_transition: >-
                   {%- if first %}{{ fade_seconds }}
-                  {%- elif style == 'flicker' %}{{ range(2, 6) | random / 10 }}
-                  {%- elif style == 'party' %}0.1
-                  {%- elif style == 'twinkle' %}{{ (step_seconds * 0.5) | round(2) }}
-                  {%- else %}{{ (step_seconds * (mood.fade | default(1))) | round(2) }}{% endif %}
+                  {%- elif style == 'flicker' %}{{ range(6, 16) | random / 10 }}
+                  {%- elif style == 'party' %}{{ (step_seconds / 2) | round(1) }}
+                  {%- else %}{{ step_seconds }}{% endif %}
                 step_wait: >-
-                  {%- if style == 'flicker' %}{{ (step_seconds * range(6, 18) | random / 10) | round(2) }}
-                  {%- elif first %}{{ [fade_seconds, step_seconds] | max }}
+                  {%- if first %}{{ [fade_seconds, 1 if style == 'flicker' else step_seconds] | max }}
+                  {%- elif style == 'flicker' %}{{ step_transition }}
                   {%- else %}{{ step_seconds }}{% endif %}
             - action: light.turn_on
               target:

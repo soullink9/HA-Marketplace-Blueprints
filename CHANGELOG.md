@@ -4,6 +4,23 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.6
+
+### Mood Lamp (v2026.12.6.6)
+
+- **Zones work today.** A Zigbee2MQTT converter file for the Floor Lamp T1 (`zigbee2mqtt/aqara_floor_lamp_t1.js`) adds
+  zones, effects and scenes until a Zigbee2MQTT release includes them. Setup is in the Mood Lamp docs.
+- **The lamp animates by itself.** With zones, a mood is one command: a still gradient, only the lower zones lit, or
+  one of the lamp's own effects in the mood's colors (wave, slow chase, breathing, twinkle, comets). No more
+  repainting every few seconds.
+- **Zones are found by themselves.** **Use the lamp's zones** is on by default and uses each lamp whose Zigbee2MQTT
+  device has a Custom effect entity, so the lamps no longer need picking again as devices. Lamps without zone support
+  play whole-lamp colors and get no zone commands (this replaces the 5-second check from 2026.12.6.5).
+- **Smooth on the whole lamp.** Moving moods blend from color to color over 6 to 20 seconds instead of hopping:
+  Halloween fades through pumpkin orange and purple, Candlelight flickers gently, Party still blends. Mood changes
+  fade over 3 seconds by default (was 2).
+- **Refined palettes** for Halloween, Sunset, Ocean, Aurora, Christmas and St. Patrick's Day.
+
 ## 2026.12.6.5
 
 ### Mood Lamp (v2026.12.6.5)

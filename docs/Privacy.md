@@ -7,7 +7,7 @@ no requests of their own. Everything they do goes through the devices and notifi
 |---|---|---|---|
 | `github.com` (by Home Assistant) | A normal download request for the blueprint file | Importing or updating the blueprint | Only when you press **Import blueprint** or **Re-import blueprint** |
 | Notification targets you pick (Indoor Air, Lawn Watering) | The automation's message, for example "Watering stopped" | To tell you what happened | Only when the automation has something to report |
-| Your own MQTT broker, for Zigbee2MQTT (Mood Lamp with zones) | Zone colors or a scene number for your lamps | Painting the zones | Once per step while a mood plays, about once a second for moving moods |
+| Your own MQTT broker, for Zigbee2MQTT (Mood Lamp with zones) | Zone colors, an effect with its colors and speed, or a scene number for your lamps | Showing the mood on the lamp's zones | Once when a mood starts |
 | Your Yardian controller, through the Yardian Local integration (Lawn Watering) | Start and stop commands for the zones | Watering | When a watering run starts or stops |
 
 Your own actions (in Bathroom Fan and Zigbee2MQTT Button) can do anything you write in them; that is up to you.
