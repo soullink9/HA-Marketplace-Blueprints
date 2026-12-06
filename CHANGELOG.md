@@ -4,6 +4,18 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.4
+
+### Mood Lamp (v2026.12.6.4)
+
+- **Turns on and off like Adaptive Lights.** The same settings, words and behavior: motion or presence sensors or a
+  schedule, up to four time slots (whole slot, only while it's dark, or only if it's dark at the start), days,
+  random start and end, end early, and what counts as dark (sun, light sensor or both, with the offline-sensor
+  fallback). Each time slot can also play its own mood.
+- **Bed sensor:** a mood while you're in bed, off at night once you're in bed, and a night light when you get up.
+- **Manual changes:** a lamp switched by hand is left alone for a while (60 minutes by default).
+- **Replaced:** the moments from 2026.12.6.3. Automations that used them need setting up again with time slots.
+
 ## 2026.12.6.3
 
 ### Mood Lamp (v2026.12.6.3)

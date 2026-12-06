@@ -22,7 +22,7 @@ one imports with one click and updates later with **Re-import blueprint**.
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fadaptive_light_controller%2Fadaptive_light_controller.yaml)
 
-- **Mood Lamp – Scenes, Parties and Holidays.** Plays moods on color lamps, from a sleepy night light to a party or the holidays, one per room or picked from a dropdown, and changed at moments you set up: when it gets dark, at a time, while the TV plays, on holidays and more. Made for the Aqara Floor Lamp T1, including its 18 zones through Zigbee2MQTT. [Docs](docs/Mood-Lamp.md)
+- **Mood Lamp – Scenes, Parties and Holidays.** Plays moods on color lamps, from a sleepy night light to a party or the holidays, turned on and off like Adaptive Lights (time slots, darkness, presence, bed sensor) with a mood for each time slot, or picked from a dropdown. Made for the Aqara Floor Lamp T1, including its 18 zones through Zigbee2MQTT. [Docs](docs/Mood-Lamp.md)
 
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fmood_lamp%2Fmood_lamp.yaml)
 
@@ -72,7 +72,7 @@ The other pages here cover everything else:
 |---|---|
 | [Installation](docs/Installation.md) | Needs, importing, updating, pinning to a release, moving an old copy over, removing |
 | [Adaptive Lights](docs/Adaptive-Lights.md) | Automatic room lighting: presence, schedules, time slots, bed sensor, brightness and color |
-| [Mood Lamp](docs/Mood-Lamp.md) | Moods, parties and holidays on color lamps, moments that change the mood, zones through Zigbee2MQTT |
+| [Mood Lamp](docs/Mood-Lamp.md) | Moods, parties and holidays on color lamps, time slots with a mood each, bed sensor, zones through Zigbee2MQTT |
 | [Curtains](docs/Curtains.md) | Morning open and evening close by light, sun and bed sensor |
 | [Indoor Air](docs/Indoor-Air.md) | HVAC fan boost on CO₂, humidity, VOCs or PM2.5 |
 | [Bathroom Fan](docs/Bathroom-Fan.md) | Shower detection and humidity control for a bathroom fan |

@@ -5,21 +5,47 @@ Floor Lamp T1, and works with any color light. Create one automation per room or
 
 ## Setting it up
 
-**One mood for the room.** Create the automation, pick the lamps and choose the **Room's mood**. Whenever a lamp is
-turned on, by its own button, the app or Home Assistant, it plays that mood. No helper is needed.
+The lamps turn on and off the same way as [Adaptive Lights](Adaptive-Lights.md), and each time slot can play its
+own mood.
 
-**Moods that change by themselves.** Turn on **Change the mood at moments** and set up to six moments, for example
-Cozy when it gets dark, Movie night while the TV plays and off when it gets light. See [Moments](#moments).
+1. **Lamp and mood:** pick the lamps, choose how they turn on and off (**Motion or presence sensors**, or **A
+   schedule only**), and the **Room's mood**.
+2. **Presence** (sensors only): pick the sensors and how long the room must be empty before the lamps go off.
+3. **When the lamps should be on:** set the first time slot. Use **Add another time slot** to show the next one,
+   up to four. Each slot has:
+   - **From** and **Until**. Until can be after midnight. The same time for both means all day.
+   - **Lamps on:** for the whole time slot, only while it's dark, or only if it's dark at the start.
+   - **Days** the slot starts on.
+   - **Brightness:** 0 keeps the mood's own brightness.
+   - **Mood:** the mood this slot plays, or **Room's mood**.
+   - **Start and end up to this much later:** a random delay, different each day.
+   - **End early when any of these turn on:** for example a bed sensor.
+4. **What counts as dark:** the sun is down, the light sensor says dark, or both.
 
-**Moods you switch between.** Add a mood picker:
+Lamps are on while any time slot says on, and go off once none does. The first slot that's on with its own mood
+picks the mood; otherwise the room's mood plays.
+
+That's a working setup. The defaults turn the lamps on with Cozy whenever the sun is down.
+
+**Moods you switch by hand.** Add a mood picker:
 
 1. Go to **Settings → Devices & services → Helpers → Create helper → Dropdown**. Name it, for example, "Living room
    mood", and add the moods you want as options, spelled as in the table below (case, emoji and punctuation don't
    matter, so "🎉 Party" works). Add **Off** too.
-2. Pick it as the **Mood picker** in the automation. **Room's mood** is then not used.
-3. Choose a mood in the dropdown, from a dashboard, by voice ("set Living room mood to Party") or from another
-   automation. The lamps play it until you pick another one or turn them off. Turning a lamp on brings the current
-   mood back, and **Off** turns the lamps off.
+2. Pick it as the **Mood picker**. Its mood then replaces the **Room's mood**, and choosing one plays it right away.
+   **Off** turns the lamps off; the next time the schedule turns them on, the **Room's mood** plays.
+
+## Common setups
+
+- **Living room in the evening:** a schedule, one all-day slot, only while it's dark, Room's mood Cozy.
+- **Party on weekend evenings:** slot 1 all day, only while it's dark, with the Room's mood (Cozy). Slot 2 from
+  20:00 until 23:30 on Friday and Saturday, only while it's dark, with Party. Slots with the Room's mood don't pick
+  the mood, so Party plays inside slot 2 and Cozy the rest of the evening.
+- **Christmas season:** a slot only while it's dark with the Christmas mood, or turn on **Celebrate holidays** so
+  Cozy turns into Christmas from December 1 to 26.
+- **Hallway mood light:** presence sensors, one all-day slot, only while it's dark, Sleepy nightlight.
+- **Bedroom:** turn on **Use a bed sensor**: a mood while you're in bed, off once the night starts, and a night light
+  when you get up at night.
 
 ## Moods
 
@@ -71,46 +97,28 @@ The blueprint sends the zone colors to Zigbee2MQTT on `<base topic>/<device name
 Assistant must still match the friendly name in Zigbee2MQTT (it does unless you renamed one of them by hand). White
 moods (Reading, Focus) always use the lamp's white light, which is better than mixing white from colors.
 
-## Moments
+## Bed sensor
 
-A moment changes the mood when something happens. Turn on **Change the mood at moments** to show Moment 1, and use
-**Add another moment** at its end to show the next, up to six. Each moment has:
+Turn on **Use a bed sensor** in the first section. Then:
 
-- **Starts when:** it gets dark or light (by the **Light sensor** at the top; an outdoor sensor works best), at a
-  time, at sunset or sunrise (earlier or later by up to a few hours), when something turns on (presence sensors, a TV
-  that plays, a bed sensor, a door, a switch, a person coming home), or when a lamp is turned on.
-- **Mood** and **Brightness** (0 keeps the mood's own brightness).
-- **Only if** settings, all optional: whether the lamps must be on or off, a time window (the same time twice means
-  all day, and it can run past midnight), days of the week, a date range that repeats every year (or holidays only),
-  and people or sensors that must be home or on.
-- **Ends when:** never (until something else changes the mood), when the things that started it turn off (for
-  presence sensors, after the room has been empty for a while), when it gets light, at a time, or after a while.
-  **Then** it goes back to the room's mood, turns the lamps off, or switches to another mood.
+- **In bed** before the night starts: lamps that are on play **Mood in bed** (Sleepy nightlight by default; Off turns
+  them off). **Turn off after being in bed for** turns them off after a while (0 = leave it to you).
+- **At night** (between **Night starts** and **Night ends**): getting into bed turns the lamps off, and getting up
+  plays the **Night light** mood.
 
-"Go back to the room's mood" returns to a moment that still applies (for example, still dark), or else to the mood
-picker's mood or the **Room's mood**.
+The bed sensor must be occupied for 3 seconds, and empty for **Out of bed for**, to count, and a sensor coming back
+after a restart doesn't count, as in Adaptive Lights.
 
-When a lamp is turned on by hand, a "lamp is turned on" moment that fits comes first. Otherwise the last moment whose
-start still holds (still dark, TV still playing, inside its time) plays, and otherwise the room's mood. The same
-happens after a restart if a lamp is on.
+## Manual changes
 
-**Example for a living room:**
-
-| Moment | Starts when | Mood | Only if | Ends when, then |
-|---|---|---|---|---|
-| 1 | It gets dark | Cozy | Lamps off | Never |
-| 2 | TV playing | Movie night, 20% | | TV off for 1 minute, back |
-| 3 | Bed sensor on | Sleepy nightlight | From 21:00 until 06:00 | Never |
-| 4 | It gets light | Off | | Never |
-| 5 | It gets dark | Christmas | Dec 1 to Dec 26 | Never |
-
-Moment 5 comes after moment 1, so in December it wins when both start at once. Moments that start from the same thing
-at the same time play in order, and the last one wins.
+**Pause after someone changes a lamp by hand** is on by default, for 60 minutes: a lamp turned on with its button,
+the app, voice or another automation stays on (with the mood brought back), and one turned off stays off. Changes in
+the first 5 minutes after a restart don't count.
 
 ## Holidays
 
 With **Celebrate holidays** on, the moods you choose (Cozy by default) play the holiday's colors on these days. The
-**Holiday** mood always plays today's holiday, and a moment's **Only on these dates: Holidays** uses the same days:
+**Holiday** mood always plays today's holiday:
 
 | Holiday | Days |
 |---|---|
@@ -130,7 +138,8 @@ Hanukkah moves every year, so pick it by hand.
   (`segment_colors` and `scene`). If the zones don't change, check the automation's trace and the Zigbee2MQTT log.
 - Moving moods send a command every second or so (Candlelight a few times a second) for as long as they play. That
   is fine for a lamp or two; for many lamps in one automation, choose a slower speed.
-- After a restart, a lamp that was on picks up its mood again. A moment's end that was waiting starts counting again.
+- After a restart, a lamp that was on picks up its mood again.
+- The schedule is re-checked every 5 minutes (under **Advanced**), which also places the random start times.
 - Turning a lamp off stops the mood. Changing its color by hand while a moving mood plays only lasts until the next
   step; pick a still mood, or Off, first.
 - Under **Advanced**, **Debug logging** writes one line per run to the Home Assistant log.
