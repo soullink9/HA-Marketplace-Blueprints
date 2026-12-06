@@ -9,7 +9,8 @@ The lamps turn on and off the same way as [Adaptive Lights](Adaptive-Lights.md),
 own mood.
 
 1. **Lamp and mood:** pick the lamps, choose how they turn on and off (**Motion or presence sensors**, or **A
-   schedule only**), and the **Room's mood**.
+   schedule only**), and the **Room's mood**: first its type (Everyday and relaxing, Nature, Party and fun, Seasons,
+   Holidays, My own moods), then the mood from that type's list.
 2. **Presence** (sensors only): pick the sensors and how long the room must be empty before the lamps go off.
 3. **When the lamps should be on:** set the first time slot. Use **Add another time slot** to show the next one,
    up to four. Each slot has:
@@ -17,7 +18,7 @@ own mood.
    - **Lamps on:** for the whole time slot, only while it's dark, or only if it's dark at the start.
    - **Days** the slot starts on.
    - **Brightness:** 0 keeps the mood's own brightness.
-   - **Mood:** the mood this slot plays, or **Room's mood**.
+   - **Mood:** **Room's mood**, or a type and then the mood this slot plays.
    - **Start and end up to this much later:** a random delay, different each day.
    - **End early when any of these turn on:** for example a bed sensor.
 4. **What counts as dark:** the sun is down, the light sensor says dark, or both.
@@ -76,45 +77,89 @@ this blueprint (rules, moments, `use_dark`, `light_sensor`) do nothing anymore, 
   the mood, so Party plays inside slot 2 and Cozy the rest of the evening.
 - **Christmas season:** a slot only while it's dark with the Christmas mood, or turn on **Celebrate holidays** so
   Cozy turns into Christmas from December 1 to 26.
+- **A different mood through the day:** slot 1 from 07:00 to 17:00 with Energize, slot 2 from 17:00 to 21:00 with
+  Golden hour, slot 3 from 21:00 to 23:00 with Bedtime. Up to four slots, each with its own mood.
+- **Music on Friday nights:** a slot from 20:00 to 23:00 on Fridays with Party and fun → Music sync.
 - **Hallway mood light:** presence sensors, one all-day slot, only while it's dark, Sleepy nightlight.
 - **Bedroom:** turn on **Use a bed sensor**: a mood while you're in bed, off once the night starts, and a night light
   when you get up at night.
 
 ## Moods
 
-| Option | What it looks like |
+Pick a type first, then the mood. With zones, moving moods run as the lamp's own smooth effect; on the whole lamp,
+each color blends slowly into the next.
+
+**Everyday and relaxing**
+
+| Mood | What it looks like |
 |---|---|
-| Cozy (or Relax) | Warm white, 2200 K. With zones, a soft amber gradient |
+| Cozy | Warm white, 2200 K. With zones, a soft amber gradient |
+| Warm white | Soft white, 2700 K |
+| Dinner | Warm white, 2400 K, dimmed |
+| Golden hour | Warm gold and amber, still |
 | Reading | Neutral white, 4000 K, bright |
 | Focus | Cool daylight, 5500 K, full brightness |
-| Sleepy nightlight | Very dim amber. With zones, only the bottom quarter glows |
-| Movie night | Dim indigo and violet. With zones, only the lower part glows |
+| Energize | Crisp daylight, 6500 K, full brightness |
 | Candlelight | Warm amber, gently flickering like a flame |
-| Sunset | Orange, pink and purple, drifting very slowly |
-| Sunrise | Fades from deep red to warm white over **Sunrise takes** (20 minutes), then stays on |
-| Ocean | Blues and teals, slowly drifting. With zones, a slow wave |
-| Aurora | Greens and purples, slowly drifting. With zones, a slow wave |
 | Romance | Deep reds and pinks, slowly breathing |
-| Rainbow | The whole rainbow, flowing |
-| Party | Lively colors, still blended rather than flashing. With zones, comets racing up the lamp |
-| Holiday | Today's holiday from the Holidays table below, or Cozy on other days. All of December up to the 26th is Christmas |
-| Christmas | Red, green and warm white. With zones, a slow chase |
-| New Year | Gold, silver and white. With zones, twinkling |
-| Valentine's Day | Reds and pinks, breathing |
-| St. Patrick's Day | Greens and gold, flowing |
-| Fourth of July | Red, white and blue. With zones, a slow chase |
-| Halloween | Pumpkin orange and purple with a touch of slime green, fading slowly into each other |
-| Thanksgiving | Autumn ambers and reds, still |
-| Hanukkah | Blue and white, slowly drifting |
-| My mood, My mood 2, My mood 3 | Your own moods (turn on **Add my own moods**; you can rename them) |
-| Aqara scene 12 | The lamp's own built-in scene 0 to 47 (zones only) |
-| Off | Turns the lamps off |
+| Movie night | Dim indigo and violet. With zones, only the lower part glows |
+| Zen | Soft sage, sea blue and mist, drifting very slowly |
+| Meditation | Deep violet and blue, slowly breathing |
+| Bedtime | Dim ember. With zones, only the lower half glows |
+| Sleepy nightlight | Very dim amber. With zones, only the bottom quarter glows |
 
-Other names work too: Nightlight, Sleep, Movie, TV, Candle, Fireplace, Wake up, Northern lights, Date night, Disco,
-Xmas, NYE, 4th of July, Spooky, Autumn and Chanukah.
+**Nature**
+
+| Mood | What it looks like |
+|---|---|
+| Sunrise | Fades from deep red to warm white over **Sunrise takes** (20 minutes), then stays on |
+| Sunset | Orange, pink and purple, drifting very slowly |
+| Ocean | Blues and teals. With zones, a slow wave |
+| Lagoon | Turquoise and aqua. With zones, a slow wave |
+| Tropical | Turquoise, coral and sunshine |
+| Forest | Leafy greens |
+| Cherry blossom | Soft pinks |
+| Lavender field | Lilac and lavender |
+| Desert dusk | Sand, terracotta and amber, still |
+| Aurora | Greens and purples. With zones, a slow wave |
+| Galaxy | Deep purple, magenta and blue |
+| Starry night | Dark blue with twinkling stars |
+| Moonlight | Dim silvery blue, still |
+
+**Party and fun**
+
+| Mood | What it looks like |
+|---|---|
+| Party | Lively colors, blended rather than flashing. With zones, comets racing up the lamp |
+| Music sync | The lamp follows the music with its own microphone. Needs a lamp with a Music sync switch (Zigbee2MQTT with zones, or Matter); other lamps play Party |
+| Rainbow | The whole rainbow, flowing |
+| Neon | Hot pink, cyan and violet |
+| Synthwave | Pink, purple, cyan and orange |
+| Gaming | Green, blue and purple |
+| Lava lamp | Red, magenta and orange, drifting slowly |
+| Birthday | Pink, gold, sky blue and lilac, twinkling |
+| Fireworks | Red, white, blue and gold bursts |
+
+**Seasons**
+
+| Mood | What it looks like |
+|---|---|
+| Spring | Fresh green, blossom pink and soft yellow |
+| Summer | Sunshine, sky blue and coral |
+| Autumn | Ambers, rusts and reds |
+| Winter | Icy blue and white |
+| Snowfall | White and pale blue, twinkling |
+
+**Holidays:** Today's holiday (the holiday from the table under Holidays, or Cozy on other days), and each holiday by
+name. **My own moods:** your own colors (turn on **Add my own moods**; you can rename them).
+
+**Other options:** with a mood picker, "Aqara scene 12" starts the lamp's own built-in scene 0 to 47 (zones only), and
+"Off" turns the lamps off. Other names work in a mood picker too, for example Relax, Nightlight, Sleep, Movie, TV,
+Candle, Fireplace, Wake up, Northern lights, Date night, Spa, Yoga, Beach, Space, Retro, Disco, Dance, Xmas, NYE,
+4th of July, Spooky and Fall.
 
 Moving moods never jump: on the whole lamp each color blends into the next over several seconds (12 seconds for
-Halloween, 20 for Sunset), and with zones the lamp runs its own smooth effect. Use **Speed of moving moods** under
+Halloween, 20 for Sunset). Use **Speed of moving moods** under
 **Tuning** to slow them down or speed them up, and **Brightness** to make every mood dimmer or brighter in that room.
 
 ## Zones (Zigbee2MQTT)
@@ -194,14 +239,24 @@ With **Celebrate holidays** on, the moods you choose (Cozy by default) play the 
 | Holiday | Days |
 |---|---|
 | New Year | December 31 and January 1 |
+| Epiphany | January 6 |
+| Martin Luther King Jr. Day | The third Monday of January |
 | Valentine's Day | February 14 |
+| Presidents' Day | The third Monday of February |
 | St. Patrick's Day | March 17 |
+| Good Friday | Two days before Easter |
+| Easter | Easter Sunday (worked out for each year) |
+| Mother's Day | The second Sunday of May |
+| Memorial Day | The last Monday of May |
+| Pentecost | Seven weeks after Easter |
+| Father's Day | The third Sunday of June |
+| Juneteenth | June 19 |
 | Fourth of July | July 4 |
+| Labor Day | The first Monday of September |
 | Halloween | October 24 to 31 |
+| Veterans Day | November 11 |
 | Thanksgiving | The fourth Thursday of November |
 | Christmas | December 1 (or the day you set) to December 26 |
-
-Hanukkah moves every year, so pick it by hand.
 
 ## Notes
 

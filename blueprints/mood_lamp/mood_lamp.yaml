@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v2026.12.6.8 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.6.9 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.8
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.9
   description: >
-    **Version 2026.12.6.8** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.6.9** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns color lamps on and off like Adaptive Lights, with presence
@@ -45,59 +45,208 @@ blueprint:
               - label: A schedule only
                 value: schedule
 
-        fixed_mood:
+        fixed_mood_type:
           name: Room's mood
           description: >-
-            Plays while the lamps are on, unless a time slot has its own
-            mood. With a mood picker, the picker's mood plays instead.
+            Plays while the lamps are on, unless a time slot has its own mood. Pick a type, then the mood. With a mood picker, the picker's mood plays instead.
+          default: everyday
+          selector:
+            select:
+              options:
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+
+        fixed_mood:
+          name: Everyday and relaxing
+          visible:
+            field: fixed_mood_type
+            value: everyday
           default: cozy
           selector:
             select:
               options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        fixed_mood_nature:
+          name: Nature
+          visible:
+            field: fixed_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        fixed_mood_party:
+          name: Party and fun
+          visible:
+            field: fixed_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        fixed_mood_seasons:
+          name: Seasons
+          visible:
+            field: fixed_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        fixed_mood_holidays:
+          name: Holidays
+          visible:
+            field: fixed_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        fixed_mood_own:
+          name: My own moods
+          visible:
+            field: fixed_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
@@ -215,67 +364,216 @@ blueprint:
                 - binary_sensor
                 - input_boolean
 
-        bed_mood:
+        bed_mood_type:
           name: Mood in bed
           description: >-
-            While you're in bed before the night starts, lamps that are on
-            play this. Off turns them off.
+            While you're in bed before the night starts, lamps that are on play this. Off turns them off.
+          default: everyday
+          selector:
+            select:
+              options:
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+              - label: "Off"
+                value: "off"
+
+        bed_mood:
+          name: Everyday and relaxing
+          visible:
+            field: bed_mood_type
+            value: everyday
           default: nightlight
           selector:
             select:
               options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        bed_mood_nature:
+          name: Nature
+          visible:
+            field: bed_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        bed_mood_party:
+          name: Party and fun
+          visible:
+            field: bed_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        bed_mood_seasons:
+          name: Seasons
+          visible:
+            field: bed_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        bed_mood_holidays:
+          name: Holidays
+          visible:
+            field: bed_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        bed_mood_own:
+          name: My own moods
+          visible:
+            field: bed_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
                 value: "custom_2"
               - label: "My own mood 3"
                 value: "custom_3"
-              - label: "Off"
-                value: "off"
 
         bed_auto_off_minutes:
           name: Turn off after being in bed for
@@ -304,66 +602,216 @@ blueprint:
           selector:
             time: {}
 
-        night_mood:
+        night_mood_type:
           name: Night light
           description: >-
             Plays when you get up at night. Off leaves the lamps off.
+          default: everyday
+          selector:
+            select:
+              options:
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+              - label: "Off"
+                value: "off"
+
+        night_mood:
+          name: Everyday and relaxing
+          visible:
+            field: night_mood_type
+            value: everyday
           default: nightlight
           selector:
             select:
               options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        night_mood_nature:
+          name: Nature
+          visible:
+            field: night_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        night_mood_party:
+          name: Party and fun
+          visible:
+            field: night_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        night_mood_seasons:
+          name: Seasons
+          visible:
+            field: night_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        night_mood_holidays:
+          name: Holidays
+          visible:
+            field: night_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        night_mood_own:
+          name: My own moods
+          visible:
+            field: night_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
                 value: "custom_2"
               - label: "My own mood 3"
                 value: "custom_3"
-              - label: "Off"
-                value: "off"
 
         bed_out_seconds:
           name: Out of bed for
@@ -454,61 +902,210 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
-        slot_1_mood:
+        slot_1_mood_type:
           name: Mood
           description: >-
-            "Room's mood" follows the mood picker, or the room's mood at
-            the top.
+            Room's mood follows the mood picker, or the room's mood at the top. Pick a type, then the mood.
           default: room
           selector:
             select:
               options:
               - label: "Room's mood"
                 value: "room"
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+
+        slot_1_mood:
+          name: Everyday and relaxing
+          visible:
+            field: slot_1_mood_type
+            value: everyday
+          default: cozy
+          selector:
+            select:
+              options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        slot_1_mood_nature:
+          name: Nature
+          visible:
+            field: slot_1_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        slot_1_mood_party:
+          name: Party and fun
+          visible:
+            field: slot_1_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        slot_1_mood_seasons:
+          name: Seasons
+          visible:
+            field: slot_1_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        slot_1_mood_holidays:
+          name: Holidays
+          visible:
+            field: slot_1_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        slot_1_mood_own:
+          name: My own moods
+          visible:
+            field: slot_1_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
@@ -626,61 +1223,210 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
-        slot_2_mood:
+        slot_2_mood_type:
           name: Mood
           description: >-
-            "Room's mood" follows the mood picker, or the room's mood at
-            the top.
+            Room's mood follows the mood picker, or the room's mood at the top. Pick a type, then the mood.
           default: room
           selector:
             select:
               options:
               - label: "Room's mood"
                 value: "room"
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+
+        slot_2_mood:
+          name: Everyday and relaxing
+          visible:
+            field: slot_2_mood_type
+            value: everyday
+          default: cozy
+          selector:
+            select:
+              options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        slot_2_mood_nature:
+          name: Nature
+          visible:
+            field: slot_2_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        slot_2_mood_party:
+          name: Party and fun
+          visible:
+            field: slot_2_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        slot_2_mood_seasons:
+          name: Seasons
+          visible:
+            field: slot_2_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        slot_2_mood_holidays:
+          name: Holidays
+          visible:
+            field: slot_2_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        slot_2_mood_own:
+          name: My own moods
+          visible:
+            field: slot_2_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
@@ -803,61 +1549,210 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
-        slot_3_mood:
+        slot_3_mood_type:
           name: Mood
           description: >-
-            "Room's mood" follows the mood picker, or the room's mood at
-            the top.
+            Room's mood follows the mood picker, or the room's mood at the top. Pick a type, then the mood.
           default: room
           selector:
             select:
               options:
               - label: "Room's mood"
                 value: "room"
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+
+        slot_3_mood:
+          name: Everyday and relaxing
+          visible:
+            field: slot_3_mood_type
+            value: everyday
+          default: cozy
+          selector:
+            select:
+              options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        slot_3_mood_nature:
+          name: Nature
+          visible:
+            field: slot_3_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        slot_3_mood_party:
+          name: Party and fun
+          visible:
+            field: slot_3_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        slot_3_mood_seasons:
+          name: Seasons
+          visible:
+            field: slot_3_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        slot_3_mood_holidays:
+          name: Holidays
+          visible:
+            field: slot_3_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        slot_3_mood_own:
+          name: My own moods
+          visible:
+            field: slot_3_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
@@ -984,61 +1879,210 @@ blueprint:
               mode: slider
               unit_of_measurement: '%'
 
-        slot_4_mood:
+        slot_4_mood_type:
           name: Mood
           description: >-
-            "Room's mood" follows the mood picker, or the room's mood at
-            the top.
+            Room's mood follows the mood picker, or the room's mood at the top. Pick a type, then the mood.
           default: room
           selector:
             select:
               options:
               - label: "Room's mood"
                 value: "room"
+              - label: "Everyday and relaxing"
+                value: "everyday"
+              - label: "Nature"
+                value: "nature"
+              - label: "Party and fun"
+                value: "party"
+              - label: "Seasons"
+                value: "seasons"
+              - label: "Holidays"
+                value: "holidays"
+              - label: "My own moods"
+                value: "own"
+
+        slot_4_mood:
+          name: Everyday and relaxing
+          visible:
+            field: slot_4_mood_type
+            value: everyday
+          default: cozy
+          selector:
+            select:
+              options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+
+        slot_4_mood_nature:
+          name: Nature
+          visible:
+            field: slot_4_mood_type
+            value: nature
+          default: sunrise
+          selector:
+            select:
+              options:
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
+
+        slot_4_mood_party:
+          name: Party and fun
+          visible:
+            field: slot_4_mood_type
+            value: party
+          default: party
+          selector:
+            select:
+              options:
               - label: "Party"
                 value: "party"
-              - label: "Holiday (today's, or Cozy)"
+              - label: "Music sync (the lamp follows the music)"
+                value: "music"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+
+        slot_4_mood_seasons:
+          name: Seasons
+          visible:
+            field: slot_4_mood_type
+            value: seasons
+          default: spring
+          selector:
+            select:
+              options:
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
+
+        slot_4_mood_holidays:
+          name: Holidays
+          visible:
+            field: slot_4_mood_type
+            value: holidays
+          default: holiday
+          selector:
+            select:
+              options:
+              - label: "Today's holiday (or Cozy)"
                 value: "holiday"
-              - label: "Christmas"
-                value: "christmas"
               - label: "New Year"
                 value: "new_year"
+              - label: "Epiphany"
+                value: "epiphany"
+              - label: "Martin Luther King Jr. Day"
+                value: "mlk_day"
               - label: "Valentine's Day"
                 value: "valentines"
+              - label: "Presidents' Day"
+                value: "presidents_day"
               - label: "St. Patrick's Day"
                 value: "st_patricks"
+              - label: "Good Friday"
+                value: "good_friday"
+              - label: "Easter"
+                value: "easter"
+              - label: "Mother's Day"
+                value: "mothers_day"
+              - label: "Memorial Day"
+                value: "memorial_day"
+              - label: "Pentecost"
+                value: "pentecost"
+              - label: "Father's Day"
+                value: "fathers_day"
+              - label: "Juneteenth"
+                value: "juneteenth"
               - label: "Fourth of July"
                 value: "fourth_of_july"
+              - label: "Labor Day"
+                value: "labor_day"
               - label: "Halloween"
                 value: "halloween"
+              - label: "Veterans Day"
+                value: "veterans_day"
               - label: "Thanksgiving"
                 value: "thanksgiving"
-              - label: "Hanukkah"
-                value: "hanukkah"
+              - label: "Christmas"
+                value: "christmas"
+
+        slot_4_mood_own:
+          name: My own moods
+          visible:
+            field: slot_4_mood_type
+            value: own
+          default: custom
+          selector:
+            select:
+              options:
               - label: "My own mood 1"
                 value: "custom"
               - label: "My own mood 2"
@@ -1077,6 +2121,7 @@ blueprint:
     section_dark:
       name: What counts as dark
       icon: mdi:weather-night
+      collapsed: true
       description: >-
         Used by time slots set to "Only while it's dark".
       input:
@@ -1192,6 +2237,7 @@ blueprint:
     section_zones:
       name: Zones
       icon: mdi:gradient-vertical
+      collapsed: true
       visible:
         field: use_zones
         value: true
@@ -1246,30 +2292,84 @@ blueprint:
               options:
               - label: "Cozy"
                 value: "cozy"
+              - label: "Warm white"
+                value: "warm_white"
+              - label: "Dinner"
+                value: "dinner"
+              - label: "Golden hour"
+                value: "golden_hour"
               - label: "Reading"
                 value: "reading"
               - label: "Focus"
                 value: "focus"
-              - label: "Sleepy nightlight"
-                value: "nightlight"
-              - label: "Movie night"
-                value: "movie"
+              - label: "Energize"
+                value: "energize"
               - label: "Candlelight"
                 value: "candle"
-              - label: "Sunset"
-                value: "sunset"
-              - label: "Sunrise"
-                value: "sunrise"
-              - label: "Ocean"
-                value: "ocean"
-              - label: "Aurora"
-                value: "aurora"
               - label: "Romance"
                 value: "romance"
-              - label: "Rainbow"
-                value: "rainbow"
+              - label: "Movie night"
+                value: "movie"
+              - label: "Zen"
+                value: "zen"
+              - label: "Meditation"
+                value: "meditation"
+              - label: "Bedtime"
+                value: "bedtime"
+              - label: "Sleepy nightlight"
+                value: "nightlight"
+              - label: "Sunrise"
+                value: "sunrise"
+              - label: "Sunset"
+                value: "sunset"
+              - label: "Ocean"
+                value: "ocean"
+              - label: "Lagoon"
+                value: "lagoon"
+              - label: "Tropical"
+                value: "tropical"
+              - label: "Forest"
+                value: "forest"
+              - label: "Cherry blossom"
+                value: "cherry_blossom"
+              - label: "Lavender field"
+                value: "lavender"
+              - label: "Desert dusk"
+                value: "desert"
+              - label: "Aurora"
+                value: "aurora"
+              - label: "Galaxy"
+                value: "galaxy"
+              - label: "Starry night"
+                value: "starry_night"
+              - label: "Moonlight"
+                value: "moonlight"
               - label: "Party"
                 value: "party"
+              - label: "Rainbow"
+                value: "rainbow"
+              - label: "Neon"
+                value: "neon"
+              - label: "Synthwave"
+                value: "synthwave"
+              - label: "Gaming"
+                value: "gaming"
+              - label: "Lava lamp"
+                value: "lava_lamp"
+              - label: "Birthday"
+                value: "birthday"
+              - label: "Fireworks"
+                value: "fireworks"
+              - label: "Spring"
+                value: "spring"
+              - label: "Summer"
+                value: "summer"
+              - label: "Autumn"
+                value: "autumn"
+              - label: "Winter"
+                value: "winter"
+              - label: "Snowfall"
+                value: "snowfall"
 
         christmas_from:
           name: Christmas starts on December
@@ -1888,7 +2988,16 @@ variables:
   control_mode: !input control_mode
   mood_picker_input: !input mood_picker
   mood_picker: "{{ mood_picker_input if mood_picker_input is string else '' }}"
-  fixed_mood: !input fixed_mood
+  fixed_mood_type_in: !input fixed_mood_type
+  fixed_mood_everyday_in: !input fixed_mood
+  fixed_mood_nature_in: !input fixed_mood_nature
+  fixed_mood_party_in: !input fixed_mood_party
+  fixed_mood_seasons_in: !input fixed_mood_seasons
+  fixed_mood_holidays_in: !input fixed_mood_holidays
+  fixed_mood_own_in: !input fixed_mood_own
+  fixed_mood: >-
+    {%- if fixed_mood_type_in == 'everyday' and fixed_mood_everyday_in != 'cozy' %}{{ fixed_mood_everyday_in }}
+    {%- else %}{{ {'everyday': fixed_mood_everyday_in, 'nature': fixed_mood_nature_in, 'party': fixed_mood_party_in, 'seasons': fixed_mood_seasons_in, 'holidays': fixed_mood_holidays_in, 'own': fixed_mood_own_in}.get(fixed_mood_type_in, fixed_mood_type_in) }}{% endif %}
   use_zones: !input use_zones
   use_holidays: !input use_holidays
   use_custom: !input use_custom
@@ -1913,10 +3022,28 @@ variables:
 
   use_bed_var: !input use_bed
   bed_sensor_list: !input bed_sensor
-  bed_mood: !input bed_mood
+  bed_mood_type_in: !input bed_mood_type
+  bed_mood_everyday_in: !input bed_mood
+  bed_mood_nature_in: !input bed_mood_nature
+  bed_mood_party_in: !input bed_mood_party
+  bed_mood_seasons_in: !input bed_mood_seasons
+  bed_mood_holidays_in: !input bed_mood_holidays
+  bed_mood_own_in: !input bed_mood_own
+  bed_mood: >-
+    {%- if bed_mood_type_in == 'everyday' and bed_mood_everyday_in != 'nightlight' %}{{ bed_mood_everyday_in }}
+    {%- else %}{{ {'everyday': bed_mood_everyday_in, 'nature': bed_mood_nature_in, 'party': bed_mood_party_in, 'seasons': bed_mood_seasons_in, 'holidays': bed_mood_holidays_in, 'own': bed_mood_own_in}.get(bed_mood_type_in, bed_mood_type_in) }}{% endif %}
   night_start_var: !input night_start
   night_end_var: !input night_end
-  night_mood: !input night_mood
+  night_mood_type_in: !input night_mood_type
+  night_mood_everyday_in: !input night_mood
+  night_mood_nature_in: !input night_mood_nature
+  night_mood_party_in: !input night_mood_party
+  night_mood_seasons_in: !input night_mood_seasons
+  night_mood_holidays_in: !input night_mood_holidays
+  night_mood_own_in: !input night_mood_own
+  night_mood: >-
+    {%- if night_mood_type_in == 'everyday' and night_mood_everyday_in != 'nightlight' %}{{ night_mood_everyday_in }}
+    {%- else %}{{ {'everyday': night_mood_everyday_in, 'nature': night_mood_nature_in, 'party': night_mood_party_in, 'seasons': night_mood_seasons_in, 'holidays': night_mood_holidays_in, 'own': night_mood_own_in}.get(night_mood_type_in, night_mood_type_in) }}{% endif %}
   bed_auto_off_minutes_var: !input bed_auto_off_minutes
 
   enable_manual_override_var: !input enable_manual_override_protection
@@ -1929,6 +3056,46 @@ variables:
   add_slot_2: !input add_slot_2
   add_slot_3: !input add_slot_3
   add_slot_4: !input add_slot_4
+  slot_1_mood_v_type_in: !input slot_1_mood_type
+  slot_1_mood_v_everyday_in: !input slot_1_mood
+  slot_1_mood_v_nature_in: !input slot_1_mood_nature
+  slot_1_mood_v_party_in: !input slot_1_mood_party
+  slot_1_mood_v_seasons_in: !input slot_1_mood_seasons
+  slot_1_mood_v_holidays_in: !input slot_1_mood_holidays
+  slot_1_mood_v_own_in: !input slot_1_mood_own
+  slot_1_mood_v: >-
+    {%- if slot_1_mood_v_type_in == 'room' and slot_1_mood_v_everyday_in != 'cozy' %}{{ slot_1_mood_v_everyday_in }}
+    {%- else %}{{ {'everyday': slot_1_mood_v_everyday_in, 'nature': slot_1_mood_v_nature_in, 'party': slot_1_mood_v_party_in, 'seasons': slot_1_mood_v_seasons_in, 'holidays': slot_1_mood_v_holidays_in, 'own': slot_1_mood_v_own_in}.get(slot_1_mood_v_type_in, slot_1_mood_v_type_in) }}{% endif %}
+  slot_2_mood_v_type_in: !input slot_2_mood_type
+  slot_2_mood_v_everyday_in: !input slot_2_mood
+  slot_2_mood_v_nature_in: !input slot_2_mood_nature
+  slot_2_mood_v_party_in: !input slot_2_mood_party
+  slot_2_mood_v_seasons_in: !input slot_2_mood_seasons
+  slot_2_mood_v_holidays_in: !input slot_2_mood_holidays
+  slot_2_mood_v_own_in: !input slot_2_mood_own
+  slot_2_mood_v: >-
+    {%- if slot_2_mood_v_type_in == 'room' and slot_2_mood_v_everyday_in != 'cozy' %}{{ slot_2_mood_v_everyday_in }}
+    {%- else %}{{ {'everyday': slot_2_mood_v_everyday_in, 'nature': slot_2_mood_v_nature_in, 'party': slot_2_mood_v_party_in, 'seasons': slot_2_mood_v_seasons_in, 'holidays': slot_2_mood_v_holidays_in, 'own': slot_2_mood_v_own_in}.get(slot_2_mood_v_type_in, slot_2_mood_v_type_in) }}{% endif %}
+  slot_3_mood_v_type_in: !input slot_3_mood_type
+  slot_3_mood_v_everyday_in: !input slot_3_mood
+  slot_3_mood_v_nature_in: !input slot_3_mood_nature
+  slot_3_mood_v_party_in: !input slot_3_mood_party
+  slot_3_mood_v_seasons_in: !input slot_3_mood_seasons
+  slot_3_mood_v_holidays_in: !input slot_3_mood_holidays
+  slot_3_mood_v_own_in: !input slot_3_mood_own
+  slot_3_mood_v: >-
+    {%- if slot_3_mood_v_type_in == 'room' and slot_3_mood_v_everyday_in != 'cozy' %}{{ slot_3_mood_v_everyday_in }}
+    {%- else %}{{ {'everyday': slot_3_mood_v_everyday_in, 'nature': slot_3_mood_v_nature_in, 'party': slot_3_mood_v_party_in, 'seasons': slot_3_mood_v_seasons_in, 'holidays': slot_3_mood_v_holidays_in, 'own': slot_3_mood_v_own_in}.get(slot_3_mood_v_type_in, slot_3_mood_v_type_in) }}{% endif %}
+  slot_4_mood_v_type_in: !input slot_4_mood_type
+  slot_4_mood_v_everyday_in: !input slot_4_mood
+  slot_4_mood_v_nature_in: !input slot_4_mood_nature
+  slot_4_mood_v_party_in: !input slot_4_mood_party
+  slot_4_mood_v_seasons_in: !input slot_4_mood_seasons
+  slot_4_mood_v_holidays_in: !input slot_4_mood_holidays
+  slot_4_mood_v_own_in: !input slot_4_mood_own
+  slot_4_mood_v: >-
+    {%- if slot_4_mood_v_type_in == 'room' and slot_4_mood_v_everyday_in != 'cozy' %}{{ slot_4_mood_v_everyday_in }}
+    {%- else %}{{ {'everyday': slot_4_mood_v_everyday_in, 'nature': slot_4_mood_v_nature_in, 'party': slot_4_mood_v_party_in, 'seasons': slot_4_mood_v_seasons_in, 'holidays': slot_4_mood_v_holidays_in, 'own': slot_4_mood_v_own_in}.get(slot_4_mood_v_type_in, slot_4_mood_v_type_in) }}{% endif %}
   slot_list:
     - enabled: true
       from: !input on_time
@@ -1938,7 +3105,7 @@ variables:
       brightness: !input slot_1_brightness
       random: !input slot_1_random
       end_with: !input slot_1_end_with
-      mood: !input slot_1_mood
+      mood: "{{ slot_1_mood_v }}"
     - enabled: "{{ add_slot_2 | bool }}"
       from: !input slot_2_from
       until: !input slot_2_until
@@ -1947,7 +3114,7 @@ variables:
       brightness: !input slot_2_brightness
       random: !input slot_2_random
       end_with: !input slot_2_end_with
-      mood: !input slot_2_mood
+      mood: "{{ slot_2_mood_v }}"
     - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) }}"
       from: !input slot_3_from
       until: !input slot_3_until
@@ -1956,7 +3123,7 @@ variables:
       brightness: !input slot_3_brightness
       random: !input slot_3_random
       end_with: !input slot_3_end_with
-      mood: !input slot_3_mood
+      mood: "{{ slot_3_mood_v }}"
     - enabled: "{{ (add_slot_2 | bool) and (add_slot_3 | bool) and (add_slot_4 | bool) }}"
       from: !input slot_4_from
       until: !input slot_4_until
@@ -1965,7 +3132,7 @@ variables:
       brightness: !input slot_4_brightness
       random: !input slot_4_random
       end_with: !input slot_4_end_with
-      mood: !input slot_4_mood
+      mood: "{{ slot_4_mood_v }}"
   slots_enabled: "{{ slot_list | selectattr('enabled', 'eq', true) | list }}"
 
   dark_source: !input dark_source
@@ -2162,18 +3329,294 @@ variables:
       effect: segment_fade
       speed: 12
     thanksgiving:
-      names: [Thanksgiving, Autumn, Fall, Harvest]
+      names: [Thanksgiving]
       colors: [[255, 120, 0], [200, 50, 0], [255, 170, 30], [160, 30, 10]]
       brightness: 50
       style: static
-    hanukkah:
-      names: [Hanukkah, Chanukah, Hanukah]
-      colors: [[0, 60, 255], [210, 225, 255], [0, 120, 255]]
+    warm_white:
+      names: [Warm white, Soft white]
+      kelvin: 2700
+      colors: [[255, 170, 90], [255, 150, 70]]
+      brightness: 70
+      style: static
+    dinner:
+      names: [Dinner, Dinner time]
+      kelvin: 2400
+      colors: [[255, 150, 60], [255, 125, 70], [255, 175, 100]]
+      brightness: 45
+      style: static
+    golden_hour:
+      names: [Golden hour, Golden]
+      colors: [[255, 150, 40], [255, 120, 60], [255, 190, 110]]
+      brightness: 55
+      style: static
+    energize:
+      names: [Energize, Cool daylight]
+      kelvin: 6500
+      colors: []
+      brightness: 100
+      style: static
+    zen:
+      names: [Zen, Spa, Calm]
+      colors: [[120, 200, 170], [90, 160, 200], [200, 230, 210]]
+      brightness: 35
+      style: flow
+      drift: 20
+      effect: color_fade
+      speed: 6
+    meditation:
+      names: [Meditation, Meditate, Yoga]
+      colors: [[120, 60, 200], [60, 80, 200], [180, 120, 230]]
+      brightness: 25
+      style: breathe
+      step: 8
+      effect: breathing
+      speed: 10
+    bedtime:
+      names: [Bedtime, Wind down]
+      colors: [[255, 90, 15], [210, 45, 0]]
+      brightness: 8
+      style: static
+      lit: 0.5
+    lagoon:
+      names: [Lagoon]
+      colors: [[0, 200, 220], [0, 140, 200], [60, 230, 210]]
+      brightness: 45
+      style: flow
+      drift: 14
+      effect: wave
+      speed: 12
+    tropical:
+      names: [Tropical, Beach]
+      colors: [[0, 220, 200], [255, 120, 60], [255, 200, 0], [0, 180, 255]]
+      brightness: 60
+      style: flow
+      drift: 12
+      effect: wave
+      speed: 15
+    forest:
+      names: [Forest, Woods, Rainforest]
+      colors: [[30, 160, 40], [90, 200, 60], [20, 110, 60], [150, 210, 80]]
+      brightness: 45
+      style: flow
+      drift: 15
+      effect: wave
+      speed: 10
+    cherry_blossom:
+      names: [Cherry blossom, Sakura]
+      colors: [[255, 170, 200], [255, 200, 220], [255, 130, 170]]
+      brightness: 50
+      style: flow
+      drift: 15
+      effect: color_fade
+      speed: 8
+    lavender:
+      names: [Lavender field, Lavender]
+      colors: [[160, 100, 255], [200, 140, 255], [120, 70, 220]]
+      brightness: 45
+      style: flow
+      drift: 15
+      effect: color_fade
+      speed: 8
+    desert:
+      names: [Desert dusk, Desert]
+      colors: [[255, 140, 40], [230, 90, 30], [255, 190, 110], [200, 70, 60]]
+      brightness: 50
+      style: static
+    galaxy:
+      names: [Galaxy, Space, Nebula]
+      colors: [[90, 0, 200], [200, 0, 160], [20, 40, 180], [0, 150, 220]]
+      brightness: 40
+      style: flow
+      drift: 12
+      effect: wave
+      speed: 10
+    starry_night:
+      names: [Starry night, Stars]
+      colors: [[20, 30, 120], [60, 40, 160], [200, 200, 255]]
+      brightness: 20
+      style: flow
+      drift: 10
+      effect: twinkle
+      speed: 20
+    moonlight:
+      names: [Moonlight, Moon]
+      colors: [[150, 170, 255], [200, 210, 255]]
+      brightness: 15
+      style: static
+    neon:
+      names: [Neon]
+      colors: [[255, 0, 200], [0, 255, 255], [180, 0, 255], [0, 120, 255]]
+      brightness: 90
+      style: flow
+      drift: 6
+      effect: running_wave
+      speed: 40
+    synthwave:
+      names: [Synthwave, Retro, Retrowave]
+      colors: [[255, 0, 140], [120, 0, 255], [0, 200, 255], [255, 120, 0]]
+      brightness: 70
+      style: flow
+      drift: 8
+      effect: wave
+      speed: 25
+    gaming:
+      names: [Gaming, Game night, Games]
+      colors: [[0, 255, 120], [0, 120, 255], [200, 0, 255]]
+      brightness: 80
+      style: flow
+      drift: 8
+      effect: running_wave
+      speed: 35
+    lava_lamp:
+      names: [Lava lamp, Lava]
+      colors: [[255, 60, 0], [255, 0, 80], [255, 140, 0]]
+      brightness: 50
+      style: flow
+      drift: 18
+      effect: segment_fade
+      speed: 8
+    birthday:
+      names: [Birthday, Happy birthday]
+      colors: [[255, 80, 160], [255, 200, 0], [0, 200, 255], [150, 80, 255]]
+      brightness: 90
+      style: flow
+      drift: 4
+      effect: twinkle
+      speed: 60
+    fireworks:
+      names: [Fireworks]
+      colors: [[255, 40, 40], [255, 255, 255], [60, 120, 255], [255, 200, 0]]
+      brightness: 100
+      style: party
+      step: 3
+      effect: comet
+      speed: 80
+    spring:
+      names: [Spring]
+      colors: [[150, 230, 120], [255, 180, 210], [255, 240, 140]]
+      brightness: 55
+      style: flow
+      drift: 15
+      effect: color_fade
+      speed: 8
+    summer:
+      names: [Summer]
+      colors: [[255, 200, 0], [0, 200, 255], [255, 120, 40]]
+      brightness: 70
+      style: flow
+      drift: 12
+      effect: wave
+      speed: 12
+    autumn:
+      names: [Autumn, Fall, Harvest]
+      colors: [[255, 120, 0], [200, 60, 0], [255, 170, 30], [150, 40, 10]]
+      brightness: 50
+      style: flow
+      drift: 15
+      effect: wave
+      speed: 8
+    winter:
+      names: [Winter]
+      colors: [[180, 220, 255], [255, 255, 255], [100, 160, 255]]
+      brightness: 55
+      style: flow
+      drift: 15
+      effect: color_fade
+      speed: 8
+    snowfall:
+      names: [Snowfall, Snow]
+      colors: [[220, 235, 255], [255, 255, 255], [160, 200, 255]]
+      brightness: 50
+      style: flow
+      drift: 6
+      effect: twinkle
+      speed: 25
+    music:
+      names: [Music sync, Music, Music mode, Dance]
+      colors: []
+      brightness: 80
+      style: music
+    epiphany:
+      names: [Epiphany, Three Kings, Three Kings Day]
+      colors: [[255, 190, 60], [255, 240, 200], [120, 40, 200]]
+      brightness: 55
+      style: flow
+      drift: 15
+      effect: wave
+      speed: 10
+    mlk_day:
+      names: [Martin Luther King Jr. Day, MLK Day, Martin Luther King Day]
+      colors: [[255, 200, 120], [255, 170, 60], [255, 240, 210]]
+      brightness: 50
+      style: static
+    presidents_day:
+      names: [Presidents' Day, Presidents Day, Washington's Birthday]
+      colors: [[200, 0, 20], [255, 245, 235], [20, 40, 180]]
+      brightness: 60
+      style: static
+    good_friday:
+      names: [Good Friday]
+      colors: [[90, 0, 140], [50, 0, 90]]
+      brightness: 25
+      style: static
+    easter:
+      names: [Easter, Easter Sunday]
+      colors: [[200, 160, 255], [255, 170, 200], [150, 240, 190], [255, 235, 130], [150, 210, 255]]
+      brightness: 60
+      style: flow
+      drift: 15
+      effect: color_fade
+      speed: 10
+    mothers_day:
+      names: [Mother's Day, Mothers Day]
+      colors: [[255, 120, 160], [255, 170, 150], [255, 80, 130]]
+      brightness: 50
+      style: breathe
+      step: 7
+      effect: breathing
+      speed: 15
+    memorial_day:
+      names: [Memorial Day]
+      colors: [[200, 0, 20], [255, 245, 235], [20, 40, 180]]
+      brightness: 45
+      style: static
+    pentecost:
+      names: [Pentecost, Whitsunday]
+      colors: [[255, 40, 0], [255, 110, 0], [255, 190, 40]]
+      brightness: 60
+      style: flicker
+      effect: twinkle
+      speed: 35
+    fathers_day:
+      names: [Father's Day, Fathers Day]
+      colors: [[0, 70, 200], [0, 150, 190], [30, 40, 120]]
+      brightness: 55
+      style: flow
+      drift: 15
+      effect: wave
+      speed: 12
+    juneteenth:
+      names: [Juneteenth]
+      colors: [[220, 0, 0], [255, 190, 0], [0, 150, 40]]
       brightness: 60
       style: flow
       drift: 12
       effect: wave
       speed: 12
+    labor_day:
+      names: [Labor Day]
+      colors: [[200, 0, 20], [255, 245, 235], [20, 40, 180]]
+      brightness: 60
+      style: flow
+      drift: 12
+      effect: wave
+      speed: 10
+    veterans_day:
+      names: [Veterans Day]
+      colors: [[200, 0, 20], [255, 245, 235], [20, 40, 180]]
+      brightness: 50
+      style: static
     holiday:
       names: [Holiday, Holidays, Celebrate]
     custom:
@@ -2211,6 +3654,13 @@ variables:
       {%- endfor %}
     {%- endif %}
     {{ ns.n }}
+  # Music sync switches of the lamps (Zigbee2MQTT with zones, or Matter).
+  music_switches: >-
+    {%- set ns = namespace(s=[]) %}
+    {%- for d in (zone_devices_input + lamps | map('device_id') | reject('none') | list) | unique %}
+      {%- set ns.s = ns.s + (device_entities(d) | select('match', 'switch\\..*music_sync$') | list) %}
+    {%- endfor %}
+    {{ ns.s }}
   zone_topics: >-
     {{ zone_devices | map('device_attr', 'name') | map('regex_replace', '^', z2m_base_topic ~ '/')
        | map('regex_replace', '$', '/set') | list }}
@@ -2251,14 +3701,42 @@ variables:
   # November).
   holiday_today: >-
     {%- set d = now() %}
+    {%- set today = d.date() %}
+    {%- set m, day, wd = d.month, d.day, d.weekday() %}
+    {#- Which Monday, Sunday... of the month today is (weekday: Monday 0) #}
+    {%- set nth = (day - 1) // 7 + 1 %}
+    {#- Easter Sunday (Gregorian computus) #}
+    {%- set y = d.year %}
+    {%- set a, b, c = y % 19, y // 100, y % 100 %}
+    {%- set dd, e = b // 4, b % 4 %}
+    {%- set f = (b + 8) // 25 %}
+    {%- set g = (b - f + 1) // 3 %}
+    {%- set h = (19 * a + b - dd - g + 15) % 30 %}
+    {%- set i, k = c // 4, c % 4 %}
+    {%- set l = (32 + 2 * e + 2 * i - h - k) % 7 %}
+    {%- set mm = (a + 11 * h + 22 * l) // 451 %}
+    {%- set easter = today.replace(month=(h + l - 7 * mm + 114) // 31, day=(h + l - 7 * mm + 114) % 31 + 1) %}
+    {%- set from_easter = (today - easter).days %}
     {%- set thanksgiving = 22 + (3 - d.replace(month=11, day=1).weekday()) % 7 %}
-    {%- if (d.month == 12 and d.day == 31) or (d.month == 1 and d.day == 1) %}new_year
-    {%- elif d.month == 2 and d.day == 14 %}valentines
-    {%- elif d.month == 3 and d.day == 17 %}st_patricks
-    {%- elif d.month == 7 and d.day == 4 %}fourth_of_july
-    {%- elif d.month == 10 and d.day >= 24 %}halloween
-    {%- elif d.month == 11 and d.day == thanksgiving %}thanksgiving
-    {%- elif d.month == 12 and christmas_from | int(1) <= d.day <= 26 %}christmas
+    {%- if (m == 12 and day == 31) or (m == 1 and day == 1) %}new_year
+    {%- elif m == 1 and day == 6 %}epiphany
+    {%- elif m == 1 and wd == 0 and nth == 3 %}mlk_day
+    {%- elif m == 2 and day == 14 %}valentines
+    {%- elif m == 2 and wd == 0 and nth == 3 %}presidents_day
+    {%- elif m == 3 and day == 17 %}st_patricks
+    {%- elif from_easter == -2 %}good_friday
+    {%- elif from_easter == 0 %}easter
+    {%- elif from_easter == 49 %}pentecost
+    {%- elif m == 5 and wd == 6 and nth == 2 %}mothers_day
+    {%- elif m == 5 and wd == 0 and day >= 25 %}memorial_day
+    {%- elif m == 6 and wd == 6 and nth == 3 %}fathers_day
+    {%- elif m == 6 and day == 19 %}juneteenth
+    {%- elif m == 7 and day == 4 %}fourth_of_july
+    {%- elif m == 9 and wd == 0 and nth == 1 %}labor_day
+    {%- elif m == 10 and day >= 24 %}halloween
+    {%- elif m == 11 and day == 11 %}veterans_day
+    {%- elif m == 11 and day == thanksgiving %}thanksgiving
+    {%- elif m == 12 and christmas_from | int(1) <= day <= 26 %}christmas
     {%- endif %}
 
   # ---------------------------------------------------------------------------
@@ -2516,6 +3994,8 @@ actions:
       key: >-
         {%- set k = 'off' if act == 'off' else (picked_key if act == 'picked' else wanted_key) %}
         {%- if act == 'test' and k in ['', 'off'] %}{% set k = room_key %}{% endif %}
+        {#- Music sync needs a lamp with a Music sync switch; Party plays otherwise. #}
+        {%- if k == 'music' and music_switches | count == 0 %}{% set k = 'party' %}{% endif %}
         {%- if k == 'room' %}{% set k = room_key %}{% endif %}
         {%- if k == 'holiday' %}{% set k = holiday_today or 'cozy' %}{% endif %}
         {%- if use_holidays and holiday_today and k in holiday_replaces %}{% set k = holiday_today %}{% endif %}
@@ -2564,6 +4044,13 @@ actions:
             for this lamp yet, so moods play as whole-lamp colors. Add the converter file from the
             Mood Lamp docs (and enable_external_js in Zigbee2MQTT 2.11 or newer), then restart Zigbee2MQTT.
 
+  # Leaving music sync: switch it off so the next mood shows.
+  - if: "{{ key not in ['', 'music'] and music_switches | select('is_state', 'on') | list | count > 0 }}"
+    then:
+      - action: switch.turn_off
+        target:
+          entity_id: "{{ music_switches | select('is_state', 'on') | list }}"
+
   # Run from the automation's menu: a test that plays the mood right now,
   # whatever the schedule, and says in the log what it does.
   - if: "{{ act == 'test' }}"
@@ -2593,6 +4080,19 @@ actions:
               entity_id: "{{ lamps }}"
             data:
               transition: "{{ fade_seconds }}"
+
+      # Music sync: the lamp follows the music from its own microphone.
+      - conditions: "{{ key == 'music' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: "{{ lamps }}"
+            data:
+              brightness_pct: "{{ brightness }}"
+              transition: "{{ fade_seconds }}"
+          - action: switch.turn_on
+            target:
+              entity_id: "{{ music_switches }}"
 
       # The lamp's own scene (Zigbee2MQTT only)
       - conditions: "{{ key == 'scene' }}"

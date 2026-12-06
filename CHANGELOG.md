@@ -4,6 +4,25 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.9
+
+### Mood Lamp (v2026.12.6.9)
+
+- **Pick a type, then the mood.** Every mood setting (the room's mood, each time slot, in bed and the night light)
+  first asks for the type (Everyday and relaxing, Nature, Party and fun, Seasons, Holidays, My own moods) and then
+  shows only that type's moods. Existing automations keep their moods.
+- **60 moods.** New everyday moods (Warm white, Dinner, Golden hour, Energize, Zen, Meditation, Bedtime), nature
+  moods (Lagoon, Tropical, Forest, Cherry blossom, Lavender field, Desert dusk, Galaxy, Starry night, Moonlight),
+  party moods (Neon, Synthwave, Gaming, Lava lamp, Birthday, Fireworks) and seasons (Spring, Summer, Autumn, Winter,
+  Snowfall).
+- **Music sync** as a mood: the lamp follows the music with its own microphone, for example in a Friday-night time
+  slot. Other moods switch it off again.
+- **More holidays:** Epiphany, Martin Luther King Jr. Day, Presidents' Day, Good Friday, Easter, Mother's Day,
+  Memorial Day, Pentecost, Father's Day, Juneteenth, Labor Day and Veterans Day, each on its own date. Hanukkah is
+  removed; "Autumn" and "Fall" now name the new Autumn mood instead of Thanksgiving.
+- **Cleaner setup:** the Zones and "What counts as dark" sections start collapsed, because their defaults work for
+  most rooms.
+
 ## 2026.12.6.8
 
 ### Mood Lamp (v2026.12.6.8)
