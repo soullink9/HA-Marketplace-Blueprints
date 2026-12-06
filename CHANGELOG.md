@@ -4,6 +4,17 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.7
+
+### Mood Lamp (v2026.12.6.7)
+
+- **Fixed: zone moods were never sent.** 2026.12.6.6 skipped every zone command because of a wrong check, so lamps
+  with zone support still played whole-lamp colors.
+- **Says why zones are off.** When a Floor Lamp T1 in Zigbee2MQTT has no zone support yet, each mood start logs a
+  warning that names the lamp and points to the converter steps.
+- **Docs:** the converter steps now cover `enable_external_js`, which Zigbee2MQTT 2.11 and newer turn off for new
+  installs, and how to check that the converter loaded.
+
 ## 2026.12.6.6
 
 ### Mood Lamp (v2026.12.6.6)

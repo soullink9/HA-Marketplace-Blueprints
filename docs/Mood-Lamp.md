@@ -109,9 +109,18 @@ Zigbee2MQTT releases up to now (zigbee-herdsman-converters 26.140.0) know the la
 1. Download [`zigbee2mqtt/aqara_floor_lamp_t1.js`](../zigbee2mqtt/aqara_floor_lamp_t1.js).
 2. Put it in a folder named `external_converters` next to Zigbee2MQTT's `configuration.yaml` (with the Home Assistant
    add-on that is usually `/config/zigbee2mqtt/`). Create the folder if it isn't there.
-3. Restart Zigbee2MQTT. The lamp's description changes to "Floor lamp T1 (zones, effects and scenes)", and its
-   **Exposes** tab now lists Scene, Custom scene, Custom effect, Segment colors and Music sync.
-4. Restart the Mood Lamp automation (or pick another mood) to start using the zones.
+3. On Zigbee2MQTT 2.11 or newer, make sure external converters are allowed. New installs turn them off. In
+   `configuration.yaml`, under `advanced:`, set `enable_external_js: true` (add the `advanced:` section if it's
+   missing).
+4. Restart Zigbee2MQTT. Its log should mention the external converter `aqara_floor_lamp_t1.js` at startup, with no
+   error.
+5. Check the lamp in Zigbee2MQTT: its description reads "Floor lamp T1 (zones, effects and scenes)", and its
+   **Exposes** tab lists Scene, Custom scene, Custom effect, Segment colors and Music sync. In Home Assistant, the
+   lamp's device page gains a **Custom effect** entity.
+6. Pick a mood (or turn the lamp off and on). From then on the lamp plays its moods with zones.
+
+Until all of this is in place, the moods play as whole-lamp colors, and each mood start writes a warning to the
+Home Assistant log that names the lamp and says zones aren't available yet.
 
 It needs Zigbee2MQTT 2.0 or newer. After a Zigbee2MQTT release brings the same support, delete the file and restart
 Zigbee2MQTT. The device keeps the same entities, so nothing else changes.

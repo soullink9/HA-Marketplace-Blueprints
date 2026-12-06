@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v2026.12.6.6 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.6.7 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.6
+  name: Mood Lamp – Scenes, Parties and Holidays · v2026.12.6.7
   description: >
-    **Version 2026.12.6.6** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.6.7** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns color lamps on and off like Adaptive Lights, with presence
@@ -2194,6 +2194,18 @@ variables:
       {%- endfor %}
     {%- endif %}
     {{ ns.d }}
+  # Floor Lamps T1 in Zigbee2MQTT that don't have zone support yet, named in
+  # a log line so it's clear why the moods play as whole-lamp colors.
+  zones_missing: >-
+    {%- set ns = namespace(n=[]) %}
+    {%- if use_zones %}
+      {%- for d in (zone_devices_input + lamps | map('device_id') | reject('none') | list) | unique
+            if d not in zone_devices
+            and 'LB-L18' in (device_attr(d, 'model_id') or '') ~ ' ' ~ (device_attr(d, 'model') or '') %}
+        {%- set ns.n = ns.n + [device_attr(d, 'name')] %}
+      {%- endfor %}
+    {%- endif %}
+    {{ ns.n }}
   zone_topics: >-
     {{ zone_devices | map('device_attr', 'name') | map('regex_replace', '^', z2m_base_topic ~ '/')
        | map('regex_replace', '$', '/set') | list }}
@@ -2535,6 +2547,16 @@ actions:
         {%- set base = mood.speed | default((60 / (mood.step | default(3) | float(3))) | round(0)) %}
         {{ [1, [100, (base / speed_factor) | round(0) | int] | min] | max }}
 
+  - if: "{{ zones_missing | count > 0 and key not in ['', 'off'] }}"
+    then:
+      - action: system_log.write
+        data:
+          level: warning
+          message: >-
+            [Mood Lamp] {{ zones_missing | join(', ') }}: Zigbee2MQTT doesn't offer zones and effects
+            for this lamp yet, so moods play as whole-lamp colors. Add the converter file from the
+            Mood Lamp docs (and enable_external_js in Zigbee2MQTT 2.11 or newer), then restart Zigbee2MQTT.
+
   # A lamp turned off by hand: stopping is all there is to do.
   - condition: template
     value_template: "{{ key != '' }}"
@@ -2666,8 +2688,8 @@ actions:
                     {%- if e != '' and states(e) == p[k] | to_json %}{% set ns.same = ns.same + 1 %}{% endif %}
                   {%- endfor %}
                   {{ ns.same == zone_devices | count }}
-                {%- else %}false{% endif %}
-          - if: "{{ not already_playing }}"
+                {%- else %}{{ false }}{% endif %}
+          - if: "{{ already_playing | string | lower != 'true' }}"
             then:
               - repeat:
                   for_each: "{{ zone_topics }}"
