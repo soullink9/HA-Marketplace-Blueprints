@@ -4,6 +4,18 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.3
+
+### Mood Lamp (v2026.12.6.3)
+
+- **Moments.** Up to six moments, each with its own start (dark, light, a time, sunset or sunrise, something turning
+  on, a lamp turned on), mood, brightness, conditions (lamps on or off, time window, days, a yearly date range or
+  holidays, someone home) and end (things turning off, light, a time, after a while), then back to the room's mood,
+  off or another mood.
+- **Up to three own moods**, each with up to five colors, a movement and a speed.
+- **Replaced:** the "Getting dark" and "Mood changes" sections. Automations that used them need those set again as
+  moments; the light sensor and "Dark for at least" carry over.
+
 ## 2026.12.6.2
 
 ### Mood Lamp (v2026.12.6.2)
