@@ -97,6 +97,16 @@ The blueprint sends the zone colors to Zigbee2MQTT on `<base topic>/<device name
 Assistant must still match the friendly name in Zigbee2MQTT (it does unless you renamed one of them by hand). White
 moods (Reading, Focus) always use the lamp's white light, which is better than mixing white from colors.
 
+Zones need a Zigbee2MQTT release that knows the lamp's zones. Support for them (`segment_colors` and `scene` on the
+LB-L18D) was added to Zigbee2MQTT's device library on 2026-12-06, after zigbee-herdsman-converters 26.140.0, so it
+arrives with the next Zigbee2MQTT release. You can tell your version has it when the lamp's **Exposes** tab in
+Zigbee2MQTT lists zone or scene settings, not only light, effect and power-on behavior.
+
+Each time a mood starts, the blueprint checks that Zigbee2MQTT took the zone colors. If it didn't within 5 seconds, the
+mood plays as whole-lamp colors instead, and one warning goes to the Home Assistant log. Until you update Zigbee2MQTT,
+you can turn off **Paint the lamp's zones** to skip that check (and the one error it leaves in the Zigbee2MQTT log).
+Moving zone moods repaint the lamp at most every 2 seconds.
+
 ## Bed sensor
 
 Turn on **Use a bed sensor** in the first section. Then:
@@ -134,8 +144,8 @@ Hanukkah moves every year, so pick it by hand.
 
 ## Notes
 
-- **Not yet tried on a real Floor Lamp T1.** The zone commands follow the Zigbee2MQTT documentation for the lamp
-  (`segment_colors` and `scene`). If the zones don't change, check the automation's trace and the Zigbee2MQTT log.
+- If the zones don't change on a Zigbee2MQTT version that supports them, check the automation's trace and the
+  Zigbee2MQTT log.
 - Moving moods send a command every second or so (Candlelight a few times a second) for as long as they play. That
   is fine for a lamp or two; for many lamps in one automation, choose a slower speed.
 - After a restart, a lamp that was on picks up its mood again.

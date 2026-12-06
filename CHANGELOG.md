@@ -4,6 +4,16 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.6.5
+
+### Mood Lamp (v2026.12.6.5)
+
+- **Zones fall back to whole-lamp colors.** Zigbee2MQTT releases up to now don't know the Floor Lamp T1's zones and
+  logged "No converter available for 'segment_colors'" every second or so. Each mood now checks once that
+  Zigbee2MQTT took the zone colors, and if not, plays as whole-lamp colors and logs one warning. Zone support arrives
+  in the next Zigbee2MQTT release.
+- **Slower zone repaints.** Moving zone moods repaint at most every 2 seconds.
+
 ## 2026.12.6.4
 
 ### Mood Lamp (v2026.12.6.4)
