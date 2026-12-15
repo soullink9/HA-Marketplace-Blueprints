@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mood Lamp blueprint icon: a floor lamp glowing in changing colours. Same blueprint-paper tile as docs/images/icon.svg.
+     Source for blueprints/mood_lamp/icon.png (256) and icon@2x.png (512). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2468b4"/>
+      <stop offset="1" stop-color="#123f78"/>
+    </linearGradient>
+    <pattern id="minor" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+    </pattern>
+    <pattern id="major" width="128" height="128" patternUnits="userSpaceOnUse">
+      <path d="M128 0H0V128" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+    </pattern>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#paper)"/>
+    <rect width="512" height="512" fill="url(#minor)"/>
+    <rect width="512" height="512" fill="url(#major)"/>
+  </g>
+
+  <defs>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac8"/>
+      <stop offset="0.5" stop-color="#b48cff"/>
+      <stop offset="1" stop-color="#5ee0ff"/>
+    </linearGradient>
+  </defs>
+  <!-- lamp tube -->
+  <rect x="226" y="88" width="60" height="276" rx="30" fill="url(#glow)" stroke="#ffffff" stroke-width="20"/>
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 364 V404"/>
+    <path d="M196 410 H316"/>
+  </g>
+  <!-- sparkles -->
+  <g fill="#ffffff">
+    <path d="M136 150 Q142 178 170 184 Q142 190 136 218 Q130 190 102 184 Q130 178 136 150 Z"/>
+    <path d="M384 236 Q389 258 410 263 Q389 268 384 290 Q379 268 358 263 Q379 258 384 236 Z"/>
+    <circle cx="380" cy="138" r="13"/>
+    <circle cx="146" cy="302" r="11"/>
+  </g>
+</svg>

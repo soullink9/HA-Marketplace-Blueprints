@@ -104,7 +104,7 @@ The blueprints use no outside data sources or services. They work with devices t
 integration, which you install separately under their own licences. This project is not affiliated with or endorsed by
 Home Assistant, the Open Home Foundation, Nabu Casa, Zigbee2MQTT or Yardian.
 
-The icon is original artwork made for this project.
+The icon and the blueprint icons are original artwork made for this project.
 
 Everything else was written for this project, with help from Claude, Anthropic's AI model.
 

@@ -4,6 +4,20 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.14.4
+
+No changes to the blueprints. Each one now has its own icon.
+
+- **Blueprint icons.** Every blueprint folder has an `icon.png` (256×256) and an `icon@2x.png` (512×512) in the
+  style of the project icon: a bulb with the sun and moon for Adaptive Lights, a glowing floor lamp for Mood Lamp,
+  open curtains for Curtains, air flowing through a house for Indoor Air, a fan and a water drop for Bathroom Fan,
+  a wireless button for Zigbee2MQTT Button and a sprinkler for Lawn Watering.
+
+### Repository
+
+- The icons' SVG sources are in `docs/images/blueprints/`, and a test checks that every blueprint has both sizes and
+  an icon of its own.
+
 ## 2026.12.14.2
 
 Both blueprints that send notifications work with Matrix rooms from the Matrix Server integration: pick the room's

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lawn Watering blueprint icon: a sprinkler watering the grass. Same blueprint-paper tile as docs/images/icon.svg.
+     Source for blueprints/yardian_lawn_schedule/icon.png (256) and icon@2x.png (512). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2468b4"/>
+      <stop offset="1" stop-color="#123f78"/>
+    </linearGradient>
+    <pattern id="minor" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+    </pattern>
+    <pattern id="major" width="128" height="128" patternUnits="userSpaceOnUse">
+      <path d="M128 0H0V128" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+    </pattern>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#paper)"/>
+    <rect width="512" height="512" fill="url(#minor)"/>
+    <rect width="512" height="512" fill="url(#major)"/>
+  </g>
+
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <!-- spray arcs -->
+    <path d="M150 260 A120 120 0 0 1 362 260"/>
+    <path d="M200 262 A64 64 0 0 1 312 262"/>
+    <!-- sprinkler -->
+    <path d="M256 306 V404"/>
+    <!-- grass -->
+    <path d="M92 404 H420"/>
+    <path d="M132 404 L116 352 M150 404 V340 M168 404 L184 352"/>
+    <path d="M344 404 L328 352 M362 404 V340 M380 404 L396 352"/>
+  </g>
+  <rect x="226" y="276" width="60" height="38" rx="12" fill="#ffffff"/>
+  <!-- drops -->
+  <g fill="#ffffff">
+    <path d="M112 150 C112 150 92 176 92 190 A20 20 0 0 0 132 190 C132 176 112 150 112 150 Z"/>
+    <path d="M256 82 C256 82 236 108 236 122 A20 20 0 0 0 276 122 C276 108 256 82 256 82 Z"/>
+    <path d="M400 150 C400 150 380 176 380 190 A20 20 0 0 0 420 190 C420 176 400 150 400 150 Z"/>
+  </g>
+</svg>

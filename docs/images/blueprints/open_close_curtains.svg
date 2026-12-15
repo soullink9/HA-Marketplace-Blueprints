@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Curtains blueprint icon: a window with its curtains drawn open. Same blueprint-paper tile as docs/images/icon.svg.
+     Source for blueprints/open_close_curtains/icon.png (256) and icon@2x.png (512). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2468b4"/>
+      <stop offset="1" stop-color="#123f78"/>
+    </linearGradient>
+    <pattern id="minor" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+    </pattern>
+    <pattern id="major" width="128" height="128" patternUnits="userSpaceOnUse">
+      <path d="M128 0H0V128" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/>
+    </pattern>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#paper)"/>
+    <rect width="512" height="512" fill="url(#minor)"/>
+    <rect width="512" height="512" fill="url(#major)"/>
+  </g>
+
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <!-- rod -->
+    <path d="M92 112 H420"/>
+    <!-- window -->
+    <rect x="198" y="156" width="116" height="212" rx="8"/>
+    <path d="M256 156 V368"/>
+    <path d="M198 262 H314"/>
+  </g>
+  <!-- curtains -->
+  <g fill="#ffffff">
+    <path d="M110 128 H176 C176 220 158 310 184 404 H110 Z"/>
+    <path d="M402 128 H336 C336 220 354 310 328 404 H402 Z"/>
+  </g>
+  <g fill="none" stroke="#174c8c" stroke-width="10" stroke-linecap="round">
+    <path d="M140 150 V380"/>
+    <path d="M372 150 V380"/>
+  </g>
+</svg>

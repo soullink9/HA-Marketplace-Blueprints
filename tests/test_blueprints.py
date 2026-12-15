@@ -2,11 +2,13 @@
 
 They catch what has gone wrong before or would break imports for users: versions that disagree, a wrong source_url
 (Re-import blueprint would fetch the wrong file), a missing min_version, an !input or visible: rule pointing at an
-input that doesn't exist, and any outside address other than this repository (no telemetry, ever).
+input that doesn't exist, and any outside address other than this repository (no telemetry, ever). Each blueprint
+also needs its own square icon next to it, drawn from an SVG source in docs/images/blueprints/.
 """
 
 from pathlib import Path
 import re
+import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +60,20 @@ class BlueprintTests(unittest.TestCase):
 
     def test_found_blueprints(self):
         self.assertEqual(len(BLUEPRINTS), 7, "update this count when a blueprint is added or removed")
+
+    def test_each_blueprint_has_its_own_icon(self):
+        seen = {}
+        for path in BLUEPRINTS:
+            with self.subTest(blueprint=path.name):
+                self.assertTrue((ROOT / "docs" / "images" / "blueprints" / f"{path.stem}.svg").is_file(), "SVG source")
+                for name, size in [("icon.png", 256), ("icon@2x.png", 512)]:
+                    self.assertTrue((path.parent / name).is_file(), f"{name} is missing")
+                    data = (path.parent / name).read_bytes()
+                    self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", f"{name} is a PNG")
+                    self.assertEqual(data[12:16], b"IHDR")
+                    self.assertEqual(struct.unpack(">II", data[16:24]), (size, size), f"{name} is {size}x{size}")
+                    self.assertFalse(data in seen, f"{name} is the same picture as {seen.get(data)}'s")
+                    seen[data] = path.stem
 
     def test_each_blueprint(self):
         for path in BLUEPRINTS:

@@ -7,8 +7,8 @@ HA-Marketplace-Blueprints/
 ├── README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, LICENSE
 ├── pyproject.toml              ruff settings only
 ├── requirements-ci.txt         ruff, pinned by version and sha256 hashes
-├── blueprints/<name>/<name>.yaml   one folder per blueprint
-├── docs/                       one page per topic; images/ holds the logo and its SVG source
+├── blueprints/<name>/          <name>.yaml plus its icon.png (256×256) and icon@2x.png (512×512)
+├── docs/                       one page per topic; images/ holds the logo, and images/blueprints/ the icon SVGs
 ├── scripts/                    check.sh and the release scripts, Python standard library only
 ├── tests/                      standard-library unittest checks (see tests/README.md)
 ├── .gitea/workflows/           test.yml, release.yml (Gitea, the main copy)
@@ -24,6 +24,11 @@ Every blueprint follows the [writing and layout guide](Writing-Style.md): a firs
 and one switch per feature, a section per feature shown only while its switch is on, then tuning and **Advanced**
 sections that start collapsed. Input keys are never renamed, and every new input has a default, so existing
 automations keep working after a re-import.
+
+Each blueprint folder also holds its icon: `icon.png` (256×256) and `icon@2x.png` (512×512). Both are drawn from the
+blueprint's SVG in `docs/images/blueprints/`, which uses the same blueprint-paper tile as `docs/images/icon.svg`. After
+changing an SVG, render it again at both sizes with any SVG renderer. A test checks that every blueprint has both
+sizes, an SVG source, and a picture of its own.
 
 ## Versions
 
