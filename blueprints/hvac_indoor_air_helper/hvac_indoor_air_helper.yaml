@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.8.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.14.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Indoor Air – HVAC Fan Boost · v0.8.0
+  name: Indoor Air – HVAC Fan Boost · v2026.12.14.2
   description: >
-    **Version 0.8.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.14.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Boosts the HVAC fan when CO₂, humidity, VOCs or PM2.5 get too high, then
@@ -289,7 +289,7 @@ blueprint:
         notify_target:
           name: Notify
           description: >-
-            A phone or other notify entity. Leave empty for none.
+            A phone, a Matrix room or another notify entity. Leave empty for none.
           default: {}
           selector:
             target:
@@ -551,6 +551,7 @@ actions:
         target: !input notify_target
         data:
           message: "Indoor air is poor: {{ bad | join(', ') }}. Fan boosted to {{ boost_mode }}."
+        continue_on_error: true
 
   - delay: !input min_boost_time
 
@@ -618,3 +619,4 @@ actions:
         target: !input notify_target
         data:
           message: "Indoor air is back to normal.{{ ' Fan returned to ' ~ restore_fan_mode ~ '.' if do_reset else '' }}"
+        continue_on_error: true

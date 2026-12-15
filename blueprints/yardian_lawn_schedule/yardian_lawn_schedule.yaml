@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.8.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.14.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Lawn Watering – Yardian Fail-safe Schedule · v0.8.0
+  name: Lawn Watering – Yardian Fail-safe Schedule · v2026.12.14.2
   description: >
-    **Version 0.8.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.14.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Waters your Yardian zones one at a time before sunrise or at a set time,
@@ -462,7 +462,7 @@ blueprint:
         notify_entities:
           name: Other notification targets
           description: >-
-            Optional. For example a group or a messaging service.
+            Optional. For example a Matrix room, a group or a messaging service.
           default: []
           selector:
             entity:
@@ -667,6 +667,7 @@ actions:
                   targets: "{{ notify_targets }}"
                   title: "{{ n_title }}"
                   message: "{{ n_msg }}"
+                continue_on_error: true
           - if: "{{ notify_entities | count > 0 }}"
             then:
               - action: notify.send_message
@@ -690,6 +691,7 @@ actions:
               targets: "{{ notify_targets }}"
               title: "{{ n_title }}"
               message: "{{ n_msg }}"
+            continue_on_error: true
       - if: "{{ notify_entities | count > 0 }}"
         then:
           - action: notify.send_message
@@ -776,6 +778,7 @@ actions:
                       targets: "{{ notify_targets }}"
                       title: "{{ n_title }}"
                       message: "{{ n_msg }}"
+                    continue_on_error: true
               - if: "{{ notify_entities | count > 0 }}"
                 then:
                   - action: notify.send_message
@@ -836,6 +839,7 @@ actions:
                   targets: "{{ notify_targets }}"
                   title: "{{ n_title }}"
                   message: "{{ n_msg }}"
+                continue_on_error: true
           - if: "{{ notify_entities | count > 0 }}"
             then:
               - action: notify.send_message
@@ -873,6 +877,7 @@ actions:
                   targets: "{{ notify_targets }}"
                   title: "{{ n_title }}"
                   message: "{{ n_msg }}"
+                continue_on_error: true
           - if: "{{ notify_entities | count > 0 }}"
             then:
               - action: notify.send_message
@@ -902,6 +907,7 @@ actions:
                       targets: "{{ notify_targets }}"
                       title: "{{ n_title }}"
                       message: "{{ n_msg }}"
+                    continue_on_error: true
               - if: "{{ notify_entities | count > 0 }}"
                 then:
                   - action: notify.send_message
@@ -998,6 +1004,7 @@ actions:
                   targets: "{{ notify_targets }}"
                   title: "{{ n_title }}"
                   message: "{{ n_msg }}"
+                continue_on_error: true
           - if: "{{ notify_entities | count > 0 }}"
             then:
               - action: notify.send_message
@@ -1031,6 +1038,7 @@ actions:
                   targets: "{{ notify_targets }}"
                   title: "{{ n_title }}"
                   message: "{{ n_msg }}"
+                continue_on_error: true
           - if: "{{ notify_entities | count > 0 }}"
             then:
               - action: notify.send_message
@@ -1111,6 +1119,7 @@ actions:
               targets: "{{ notify_targets }}"
               title: "{{ n_title }}"
               message: "{{ n_msg }}"
+            continue_on_error: true
       - if: "{{ notify_entities | count > 0 }}"
         then:
           - action: notify.send_message
@@ -1162,6 +1171,7 @@ actions:
                         targets: "{{ notify_targets }}"
                         title: "{{ n_title }}"
                         message: "{{ n_msg }}"
+                      continue_on_error: true
                 - if: "{{ notify_entities | count > 0 }}"
                   then:
                     - action: notify.send_message
@@ -1246,6 +1256,7 @@ actions:
                         targets: "{{ notify_targets }}"
                         title: "{{ n_title }}"
                         message: "{{ n_msg }}"
+                      continue_on_error: true
                 - if: "{{ notify_entities | count > 0 }}"
                   then:
                     - action: notify.send_message
@@ -1327,6 +1338,7 @@ actions:
                         targets: "{{ notify_targets }}"
                         title: "{{ n_title }}"
                         message: "{{ n_msg }}"
+                      continue_on_error: true
                 - if: "{{ notify_entities | count > 0 }}"
                   then:
                     - action: notify.send_message
@@ -1349,6 +1361,7 @@ actions:
               targets: "{{ notify_targets }}"
               title: "{{ n_title }}"
               message: "{{ n_msg }}"
+            continue_on_error: true
       - if: "{{ notify_entities | count > 0 }}"
         then:
           - action: notify.send_message

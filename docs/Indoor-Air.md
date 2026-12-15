@@ -20,6 +20,14 @@ Boosts the HVAC fan when the air gets bad, then puts it back.
 
 A check every 10 minutes catches air that was already bad after a restart.
 
+## Notifications
+
+Under **Notifications**, pick a phone, a Matrix room from the Matrix Server
+integration, or any other notify entity. You get a message when a boost
+starts, when the fan speed can't be set and, if you leave it on, when the air
+is clean again. If a message can't be sent, the boost still runs and the fan
+still goes back.
+
 ## Restarts during a boost
 
 A restart ends the run that would put the fan back. With **Finish a boost

@@ -42,3 +42,7 @@ days. A sensor that's unavailable never blocks watering.
 Pick the phones with the Home Assistant app under **Phones**. To also
 notify a group or a messaging service, pick it under **Other notification
 targets**; anything with a notify entity is listed.
+
+A Matrix room from the Matrix Server integration works here too: pick the
+room's notify entity under **Other notification targets**. If a phone or a
+room can't be reached, the others still get the message and watering goes on.

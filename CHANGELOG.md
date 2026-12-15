@@ -4,6 +4,25 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.14.2
+
+Both blueprints that send notifications work with Matrix rooms from the Matrix Server integration: pick the room's
+notify entity where you pick other notification targets.
+
+### Indoor Air (v2026.12.14.2)
+
+- **Matrix rooms** are named in the **Notify** setting and on the docs page.
+- **A failed notification no longer stops the boost.** If the message about bad air couldn't be sent (for example
+  because the phone or the Matrix server was unreachable), the run stopped there and the fan stayed on the boost
+  speed. Now the fan still goes back once the air is clean.
+
+### Lawn Watering (v2026.12.14.2)
+
+- **Matrix rooms** are named in **Other notification targets** and on the docs page.
+- **A failed phone notification no longer stops the rest.** If sending to the phones failed, the other targets
+  (such as a Matrix room) never got the message, and a failed "started" message even cancelled that day's watering.
+  Now every target still gets it and watering goes on.
+
 ## 2026.12.6.9
 
 ### Mood Lamp (v2026.12.6.9)
