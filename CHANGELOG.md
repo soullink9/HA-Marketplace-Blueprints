@@ -4,6 +4,15 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.22.2
+
+### Adaptive Lights (v2026.12.22.2)
+
+- **A nap before dark no longer keeps the lights off all evening.** With a bed sensor under **End early when any of
+  these turn on**, being in bed at any point after the slot's start ended the slot, even if the lights had not come on
+  yet. In a slot set to **Only while it's dark**, the slot now ends early only once the lights have been on. If you're
+  in bed when it gets dark, the lights wait until you get up.
+
 ## 2026.12.22
 
 ### Bathroom Fan (v2026.12.22)

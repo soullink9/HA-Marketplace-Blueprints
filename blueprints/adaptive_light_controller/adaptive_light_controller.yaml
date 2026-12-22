@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.15.0 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.22.2 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Adaptive Lights – Automatic Room Lighting · v0.15.0
+  name: Adaptive Lights – Automatic Room Lighting · v2026.12.22.2
   description: >
-    **Version 0.15.0** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.22.2** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Turns a room's lights on and off with presence sensors or a schedule,
@@ -1486,7 +1486,12 @@ variables:
          reload) gives every entity a fresh "off" at the same moment this
          automation's own state is rewritten, so an "off" within 5 minutes
          of that is not counted: it says nothing about the entity having
-         been on. #}
+         been on.
+         A slot that waits for dark can only be ended once the lights have
+         been on: a nap before dark isn't bedtime. The lights' own last
+         change tells the two apart. If they're on, the entity must have
+         gone off after they came on; if they're off, they must have
+         changed since the slot started. #}
       {% set started = as_datetime(this.last_changed | string, none)
            if this is defined and this and this.last_changed is defined
            else none %}
@@ -1494,12 +1499,20 @@ variables:
       {% if w.active %}
         {% for eid in (s['end_with'] or []) %}
           {% set st = states[eid] %}
+          {% set lights = namespace(used=s['when'] != 'dark') %}
+          {% for lid in light_ids if st and states[lid] %}
+            {% set changed = states[lid].last_changed %}
+            {% if (is_state(lid, 'on') and changed < st.last_changed)
+                  or (not (any_on | bool) and changed > w.start) %}
+              {% set lights.used = true %}
+            {% endif %}
+          {% endfor %}
           {% set from_startup = started is not none
                and ((st.last_changed - started).total_seconds() | abs) < 300
                if st else false %}
           {% if st and (st.state == 'on'
                         or (st.state == 'off' and st.last_changed > w.start
-                            and not from_startup)) %}
+                            and lights.used and not from_startup)) %}
             {% set e.ended = true %}
           {% endif %}
         {% endfor %}

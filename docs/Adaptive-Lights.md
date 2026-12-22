@@ -27,7 +27,9 @@ for your answers are shown.
      actual time lands on the next 5-minute mark.
    - **End early when any of these turn on:** for example a bed sensor.
      The slot is over for the night once you're in bed, even if you get
-     up again. A nap during the slot ends it too. A restart of Home
+     up again. In a slot set to "Only while it's dark", a nap before the
+     lights have come on doesn't count: they come on at dark, or within
+     5 minutes of getting up if it's already dark. A restart of Home
      Assistant doesn't count as getting out of bed.
 4. **What counts as dark:** the sun is down, the light sensor says dark,
    or both. Only slots set to "Only while it's dark" use it.
