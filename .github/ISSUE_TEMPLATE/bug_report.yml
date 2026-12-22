@@ -7,7 +7,7 @@ body:
     attributes:
       label: Versions
       description: Your Home Assistant version and the blueprint's version (shown at the end of its name).
-      placeholder: Home Assistant 2026.11.3, Bathroom Fan v0.13.1
+      placeholder: Home Assistant 2026.11.3, Bathroom Fan v2026.12.22
     validations:
       required: true
   - type: dropdown

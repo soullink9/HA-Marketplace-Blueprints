@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v0.13.1 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.22 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Bathroom Fan – Humidity and Shower Control · v0.13.1
+  name: Bathroom Fan – Humidity and Shower Control · v2026.12.22
   description: >
-    **Version 0.13.1** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.22** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Runs the bathroom fan when you shower or the air gets humid, and turns
@@ -524,6 +524,7 @@ variables:
 
   settle_off_enabled: !input settle_off_enabled
   settle_minutes: !input settle_minutes
+  high_normal_duration: !input high_normal_duration
 
   # ---- Ambient humidity blocker
   ambient_sensor_list: !input ambient_sensor
@@ -566,6 +567,8 @@ variables:
   # testing the entity id itself ("light.x") always reads as false.
   has_fan: "{{ monitored_high_entity_var is not none }}"
   has_humidifier: "{{ monitored_low_entity_var is not none }}"
+  # After a restart there's nothing to watch without a fan.
+  watch_settle: "{{ settle_off_enabled and (has_fan or trigger.id != 'startup') }}"
   shower_fan_mode: !input shower_fan_mode
   high_fan_mode: !input high_fan_mode
   off_fan_mode: !input off_fan_mode
@@ -630,13 +633,21 @@ variables:
 actions:
 
   ##########################################################################
-  # STARTUP — wait for the sensor, then act on where humidity is now
+  # STARTUP — wait for the sensor, then act on where humidity is now.
+  # A fan that is already on may be in the middle of a shower, so it is never
+  # switched off here: the run goes on to the turn-off rules at the end.
   ##########################################################################
   - if: "{{ trigger.id == 'startup' }}"
     then:
       - wait_template: "{{ is_number(states(humidity_sensor)) }}"
         timeout: "00:05:00"
         continue_on_timeout: false
+      # A fan on the same device can report its real state a moment later.
+      - delay:
+          seconds: 10
+      - if: "{{ not is_number(states(humidity_sensor)) }}"
+        then:
+          - stop: Sensor dropped out again
       # Re-read now that the sensor is back; the trigger-time values were
       # taken while it was still unavailable.
       - variables:
@@ -644,31 +655,11 @@ actions:
           a_raw: "{{ states(ambient_entity) if ambient_entity else 'unknown' }}"
           a_ok: "{{ is_number(a_raw) }}"
           a: "{{ a_raw | float(0) }}"
-      - if: "{{ enable_high }}"
-        then:
-          - choose:
-              - conditions:
-                  - "{{ h > high_threshold and (not a_ok or h >= a + ambient_min_difference) }}"
-                  - "{{ not manual_override_blocks_high_on_var }}"
-                sequence:
-                  - if: "{{ high_fan_mode != 'actions' and has_fan }}"
-                    then:
-                      - action: homeassistant.turn_on
-                        target:
-                          entity_id: "{{ fan_entity }}"
-                  # Hidden (so empty) when only the device is switched.
-                  - sequence: !input high_action
-              - conditions:
-                  - "{{ h < high_exit or (a_ok and h < a + ambient_min_difference - deadband) }}"
-                  - "{{ not manual_override_blocks_high_off_var }}"
-                sequence:
-                  - if: "{{ off_fan_mode != 'actions' and has_fan }}"
-                    then:
-                      - action: homeassistant.turn_off
-                        target:
-                          entity_id: "{{ fan_entity }}"
-                  # Hidden (so empty) when only the device is switched.
-                  - sequence: !input high_normal_action
+          turn_fan_on: >-
+            {{ enable_high and h > high_threshold
+               and (not a_ok or h >= a + ambient_min_difference)
+               and not manual_override_blocks_high_on_var }}
+          fan_is_on: "{{ has_fan and is_state(fan_entity, 'on') }}"
       - if: "{{ enable_low }}"
         then:
           - choose:
@@ -694,12 +685,40 @@ actions:
                           entity_id: "{{ humidifier_entity }}"
                   # Hidden (so empty) when only the device is switched.
                   - sequence: !input low_normal_action
-      - stop: Startup catch-up done
+      - if: "{{ turn_fan_on }}"
+        then:
+          - if: "{{ high_fan_mode != 'actions' and has_fan }}"
+            then:
+              - action: homeassistant.turn_on
+                target:
+                  entity_id: "{{ fan_entity }}"
+          # Hidden (so empty) when only the device is switched.
+          - sequence: !input high_action
+      - if: "{{ not enable_high or (has_fan and not fan_is_on and not turn_fan_on) }}"
+        then:
+          - stop: Startup catch-up done
+      # Without "stopped falling" (or without a fan to watch), the room has to
+      # stay dry for the usual time first.
+      - if: "{{ not watch_settle }}"
+        then:
+          - wait_template: >
+              {% set h = states(humidity_sensor) %}
+              {% set a = states(ambient_entity) if ambient_entity else 'unknown' %}
+              {{ not (is_number(h) and (
+                   h | float < high_exit
+                   or (is_number(a) and h | float
+                       < a | float + ambient_min_difference - deadband))) }}
+            timeout:
+              minutes: "{{ high_normal_duration }}"
+            continue_on_timeout: true
+          - if: "{{ wait.completed }}"
+            then:
+              - stop: Room is still humid, the regular levels apply
 
   ##########################################################################
-  # EVERYTHING EXCEPT THE TWO FAN-ON PATHS: one decision, then done
+  # EVERYTHING EXCEPT STARTUP AND THE TWO FAN-ON PATHS: one decision, then done
   ##########################################################################
-  - if: "{{ trigger.id not in ['high_on', 'reading'] }}"
+  - if: "{{ trigger.id not in ['startup', 'high_on', 'reading'] }}"
     then:
       - choose:
           ##################################################################
@@ -838,14 +857,15 @@ actions:
         then:
           - stop: High humidity handled
 
-    ########################################################################
-    # SHOWER DETECTION (rate of rise)
-    # Each rising reading remembers the reading before it and waits up to
-    # the window for humidity to reach that + the rise amount, so a climb
-    # over several readings is caught, not just one big step. A reading
-    # coming back from unavailable/unknown is never counted as a rise.
-    ########################################################################
-    else:
+  ##########################################################################
+  # SHOWER DETECTION (rate of rise)
+  # Each rising reading remembers the reading before it and waits up to
+  # the window for humidity to reach that + the rise amount, so a climb
+  # over several readings is caught, not just one big step. A reading
+  # coming back from unavailable/unknown is never counted as a rise.
+  ##########################################################################
+  - if: "{{ trigger.id == 'reading' }}"
+    then:
       - if: >
           {% set f = trigger.from_state %}
           {{ not enable_shower or manual_override_blocks_high_on_var
@@ -896,48 +916,51 @@ actions:
           - stop: Shower handled
 
   ##########################################################################
-  # TURN OFF ONCE HUMIDITY STOPS FALLING (this run turned the fan on)
+  # TURN OFF ONCE HUMIDITY STOPS FALLING (this run turned the fan on, or found
+  # it on after a restart)
   # 1. Wait for the peak: the first real reading lower than the one before
   #    (a long flat stretch at the top while the water still runs is not
   #    "settled"). Gives up waiting after an hour without any reading.
   # 2. Then wait until no new reading has arrived for settle_minutes.
   #    Unavailable/unknown readings just restart the wait.
   ##########################################################################
-  - repeat:
-      sequence:
-        - wait_for_trigger:
-            - trigger: state
-              entity_id: !input humidity_sensor
-              to: ~
-          timeout:
-            minutes: 60
-          continue_on_timeout: true
-      until:
-        - >
-          {% set t = wait.trigger %}
-          {{ t is none or repeat.index >= 500
-             or (t.from_state is not none and is_number(t.from_state.state)
-                 and is_number(t.to_state.state)
-                 and t.to_state.state | float < t.from_state.state | float) }}
-  - repeat:
-      sequence:
-        - wait_for_trigger:
-            - trigger: state
-              entity_id: !input humidity_sensor
-              to: ~
-          timeout:
-            minutes: "{{ settle_minutes }}"
-          continue_on_timeout: true
-      # Done when readings stop changing, or as soon as the room is back
-      # close to the rest of the house (if a house sensor is set).
-      until:
-        - >
-          {% set h = states(humidity_sensor) %}
-          {% set a = states(ambient_entity) if ambient_entity else 'unknown' %}
-          {{ repeat.index >= 500
-             or (wait.trigger is none and is_number(h))
-             or (is_number(h) and is_number(a)
-                 and h | float < a | float + ambient_min_difference - deadband) }}
+  - if: "{{ watch_settle }}"
+    then:
+      - repeat:
+          sequence:
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: !input humidity_sensor
+                  to: ~
+              timeout:
+                minutes: 60
+              continue_on_timeout: true
+          until:
+            - >
+              {% set t = wait.trigger %}
+              {{ t is none or repeat.index >= 500
+                 or (t.from_state is not none and is_number(t.from_state.state)
+                     and is_number(t.to_state.state)
+                     and t.to_state.state | float < t.from_state.state | float) }}
+      - repeat:
+          sequence:
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: !input humidity_sensor
+                  to: ~
+              timeout:
+                minutes: "{{ settle_minutes }}"
+              continue_on_timeout: true
+          # Done when readings stop changing, or as soon as the room is back
+          # close to the rest of the house (if a house sensor is set).
+          until:
+            - >
+              {% set h = states(humidity_sensor) %}
+              {% set a = states(ambient_entity) if ambient_entity else 'unknown' %}
+              {{ repeat.index >= 500
+                 or (wait.trigger is none and is_number(h))
+                 or (is_number(h) and is_number(a)
+                     and h | float < a | float + ambient_min_difference - deadband) }}
   # Re-check the fan now; the values from the start of the run are old.
   - variables:
       fan_state_now: "{{ states(monitored_high_entity_var) if monitored_high_entity_var else none }}"

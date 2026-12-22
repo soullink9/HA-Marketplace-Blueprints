@@ -56,9 +56,12 @@ The fan turns off at whichever comes first:
   water is still running doesn't count, because humidity hasn't started
   falling yet.
 
-A Home Assistant restart cancels the "stopped falling" wait; after that,
-only "below the limit" applies. A sensor dropping out and coming back
-never turns the fan off.
+A Home Assistant restart in the middle of a shower doesn't turn the fan
+off. If the fan is on after a restart and **Turn the fan on when humidity
+is high** is on, the "stopped falling" wait starts again. With "stopped
+falling" off, the fan turns off once humidity has been below the limit for
+the set time. A sensor dropping out and coming back never turns the fan
+off.
 
 ## Comparing with the rest of the house
 

@@ -4,6 +4,17 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.22
+
+### Bathroom Fan (v2026.12.22)
+
+- **A Home Assistant restart no longer cuts the fan out mid-shower.** After a restart, the automation turned a running
+  fan (or light/fan combo) off as soon as the humidity sensor came back, if humidity was still under the turn-on
+  level. The fan then stayed off until humidity had climbed enough to count as a new shower. Now a fan that is on
+  after a restart keeps running until the room has dried out.
+- **"Turn off once humidity stops falling" survives a restart.** With **Turn the fan on when humidity is high** on,
+  the automation picks up watching a running fan again. Before, a restart cancelled it.
+
 ## 2026.12.14.4
 
 No changes to the blueprints. Each one now has its own icon.
