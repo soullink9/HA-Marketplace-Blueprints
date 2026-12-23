@@ -46,6 +46,10 @@ The fan turns off at whichever comes first:
 
 - **Below the limit:** humidity stays under the turn-on level minus the
   buffer (or back close to the rest of the house) for the set time.
+  Humidity can dip below the limit in the middle of a shower, so with both
+  **Detect showers** and "stopped falling" on, the fan then keeps running
+  until the room is back close to the house or humidity stops changing,
+  for about 30 minutes at most.
 - **Back close to the house** (with a house sensor): see below.
 - **Stopped falling** (on by default): after a shower or high humidity, the
   automation waits for humidity to peak and start falling. Once there has

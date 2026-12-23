@@ -1,8 +1,8 @@
-# HA-Marketplace-Blueprints v2026.12.22 - https://github.com/soullink9/HA-Marketplace-Blueprints
+# HA-Marketplace-Blueprints v2026.12.23 - https://github.com/soullink9/HA-Marketplace-Blueprints
 blueprint:
-  name: Bathroom Fan – Humidity and Shower Control · v2026.12.22
+  name: Bathroom Fan – Humidity and Shower Control · v2026.12.23
   description: >
-    **Version 2026.12.22** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
+    **Version 2026.12.23** · [What's new](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/CHANGELOG.md)
 
 
     Runs the bathroom fan when you shower or the air gets humid, and turns
@@ -720,6 +720,59 @@ actions:
   ##########################################################################
   - if: "{{ trigger.id not in ['startup', 'high_on', 'reading'] }}"
     then:
+      ####################################################################
+      # BELOW THE LIMIT, BUT MAYBE STILL SHOWERING — humidity can dip below
+      # the limit in the middle of a shower. With shower detection on, keep
+      # the fan on until the room is back close to the house or humidity
+      # stops changing, for about 30 minutes at most. If humidity climbs
+      # back above the limit, this run ends; the next drop starts a new one.
+      ####################################################################
+      - if: >-
+          {{ trigger.id == 'high_off' and enable_shower and watch_settle
+             and trigger.from_state is not none and is_number(trigger.from_state.state)
+             and has_fan and is_state(fan_entity, 'on') and not ambient_says_normal }}
+        then:
+          - variables:
+              below_since: "{{ now().isoformat() }}"
+          - repeat:
+              sequence:
+                - wait_for_trigger:
+                    - trigger: state
+                      entity_id: !input humidity_sensor
+                      to: ~
+                  timeout:
+                    minutes: "{{ settle_minutes }}"
+                  continue_on_timeout: true
+                - variables:
+                    h_now: "{{ states(humidity_sensor) }}"
+                    a_now: "{{ states(ambient_entity) if ambient_entity else 'unknown' }}"
+                    near_house: >-
+                      {{ is_number(h_now) and is_number(a_now)
+                         and h_now | float < a_now | float + ambient_min_difference - deadband }}
+                    humid_again: >-
+                      {{ is_number(h_now) and h_now | float >= high_exit and not near_house }}
+              until:
+                - >-
+                  {{ near_house or humid_again
+                     or (wait.trigger is none and is_number(h_now))
+                     or (now() - as_datetime(below_since)).total_seconds() >= 1800 }}
+          - if: "{{ states(humidity_sensor) | float(0) >= high_exit and not near_house }}"
+            then:
+              - stop: Humid again, the shower is still going
+          # The run that turned the fan on can finish on the same reading.
+          - delay:
+              seconds: 2
+          - if: "{{ not is_state(fan_entity, 'on') }}"
+            then:
+              - stop: Fan is already off
+          # The pause check from the start of the run is old by now.
+          - variables:
+              manual_override_blocks_high_off_var: >-
+                {% set st = states[fan_entity] %}
+                {{ enable_manual_override_var
+                   and ((st.context.user_id is not none) or (st.context.parent_id is none))
+                   and (now() - st.last_changed).total_seconds() < override_duration_minutes_var * 60
+                   and override_direction_var in ['both', 'block_off_after_manual_on'] }}
       - choose:
           ##################################################################
           # HIGH NORMAL RETURN — stayed below the exit threshold, or back

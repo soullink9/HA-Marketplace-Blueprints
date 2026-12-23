@@ -4,6 +4,16 @@ Releases use date versions (`YYYY.M.D`) from 2026.11.29 on; earlier releases kep
 blueprint's own version only changes in releases that change that blueprint, so it shows the release it last changed
 in.
 
+## 2026.12.23
+
+### Bathroom Fan (v2026.12.23)
+
+- **A dip in humidity no longer cuts the fan out mid-shower.** When humidity fell below the turn-on level for 5
+  minutes during a shower, the fan (or light/fan combo) turned off, then on again at the next jump. With **Detect
+  showers** and **Turn off once humidity stops falling** on, the fan now keeps running until the room is back close to
+  the rest of the house or humidity stops changing, for at most about 30 minutes below the limit. After a shower it
+  can run a little longer than before.
+
 ## 2026.12.22.2
 
 ### Adaptive Lights (v2026.12.22.2)

@@ -37,7 +37,7 @@ If a release adds a new setting, it always has a default, so existing automation
 Read the [changelog](../CHANGELOG.md) first: a change you need to act on is marked **Breaking:**.
 
 Each blueprint shows its version in its name in Home Assistant (for example
-"Bathroom Fan – Humidity and Shower Control · v2026.12.22") and at the top of its description, so after a re-import you
+"Bathroom Fan – Humidity and Shower Control · v2026.12.23") and at the top of its description, so after a re-import you
 can see which version you have. A blueprint's version only goes up when that blueprint changes (see
 [Development](Development.md#versions)).
 
